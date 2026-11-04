@@ -61,6 +61,23 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8001
 ```
 
+## Retraining dari data user
+
+Scan dengan consent training disimpan sebagai metadata di database dan gambarnya di
+`storage/app/private/scans`. Retraining tidak berjalan setiap upload karena proses
+training berat dan model baru perlu divalidasi terlebih dahulu. Setelah mengatur
+`AI_RETRAIN_ENABLED=true`, jalankan dari root proyek:
+
+```powershell
+php artisan ai:retrain --dry-run
+php artisan ai:retrain --include-base-dataset
+```
+
+Command membuat manifest otomatis dari scan `accepted` dengan
+`consent_training=true`, lalu menjalankan `train_retrain.py`. Setelah berhasil,
+restart FastAPI agar model baru dimuat. Untuk otomatisasi terjadwal, gunakan
+Windows Task Scheduler atau cron pada waktu maintenance, bukan setiap upload.
+
 ## Alur fitur target
 
 ```text
@@ -79,9 +96,6 @@ Upload → validasi → CNN/FastAPI → confidence gate → kategori otomatis (`
 
 ## Pindah PC ke laptop
 
-Clone/pull source dari Git, lalu pindahkan manual `.env`, dump database MySQL, dan `public/storage` bila riwayat gambar diperlukan. `vendor` dan `node_modules` dibuat ulang dengan `composer install` dan `npm install`.
+Clone/pull source dari Git, lalu pindahkan manual `.env` dan dump database MySQL bila data diperlukan. Gambar scan disimpan di `storage/app/private` dan tidak boleh dipindahkan ke `public/storage`; gunakan route aplikasi yang terproteksi untuk mengaksesnya. `vendor` dan `node_modules` dibuat ulang dengan `composer install` dan `npm install`.
 
-| Nama | Email | Password | Role |
-|---|---|---|---|
-| User Test | `usertest@gmail.com` | `password` | `user` |
-| Admin | `admin@gmail.com` | `admin123` | `admin` |
+Buat akun user dan admin melalui seeder atau proses administrasi lokal. Jangan menyimpan password demo di dokumentasi atau repository.

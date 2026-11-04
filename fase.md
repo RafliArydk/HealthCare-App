@@ -39,7 +39,7 @@ Progress: [░░░░░░░░░░░░░░░░░░░░] 0%
 *Fokus: Melatih model MobileNetV2 agar bisa membedakan Luka, Obat, dan Gambar Acak.*
 
 *   **[ ] LANGKAH 7: Persiapan Dataset**
-    *   Mengumpulkan dataset (Kaggle) untuk Luka, Obat, dan Tidak Relevan.
+    *   Mengumpulkan dataset (RoboFlowUniverse) untuk Luka, Obat, dan Tidak Relevan.
     *   Membagi dataset ke dalam folder `train`, `val`, dan `test`.
 *   **[ ] LANGKAH 8: Setup Notebook Colab**
     *   Membuat file `notebooks/training_colab.ipynb`.

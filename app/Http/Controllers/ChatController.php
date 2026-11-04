@@ -9,16 +9,19 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class ChatController extends Controller
 {
+    private const DISCLAIMER = 'Peringatan: Ini bukan diagnosis medis. Informasi ini bersifat edukatif dan tidak menggantikan pemeriksaan tenaga kesehatan.';
+
     public function sendDirect(Request $request, AIService $aiService): Response
     {
         return $this->send($request, null, $aiService);
     }
 
-    public function send(Request $request, ?Scan $scan = null, AIService $aiService): Response
+    public function send(Request $request, ?Scan $scan, AIService $aiService): Response
     {
         if ($scan !== null && $scan->user_id !== Auth::id()) {
             abort(404);
@@ -26,7 +29,8 @@ class ChatController extends Controller
 
         $request->validate([
             'message' => 'nullable|string|max:1000',
-            'image' => 'nullable|image|max:10240',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:10240',
+            'consent_training' => $request->hasFile('image') ? ['required', 'accepted'] : ['nullable', 'boolean'],
         ]);
 
         if (! $request->filled('message') && ! $request->hasFile('image')) {
@@ -41,14 +45,26 @@ class ChatController extends Controller
         if ($request->hasFile('image')) {
             $file = $request->file('image');
             $filename = time().'_chat_'.Auth::id().'.'.$file->getClientOriginalExtension();
-            $path = $file->storeAs('scans', $filename, 'public');
-            $fullPath = storage_path('app/public/'.$path);
+            $path = $file->storeAs('scans', $filename, 'local');
+            $fullPath = Storage::disk('local')->path($path);
 
             // Panggil CNN Guardrail
             $cnnResult = $aiService->predictImage($fullPath);
 
             if (! $cnnResult['success']) {
-                return response()->json(['reply' => '⚠️ Gagal menganalisis gambar: '.$cnnResult['message']], 500);
+                $newScan = Scan::create([
+                    'user_id' => Auth::id(),
+                    'image_path' => $path,
+                    'status' => 'failed',
+                    'error_code' => 'AI_SERVICE_UNAVAILABLE',
+                    'initial_analysis' => $cnnResult['message'],
+                    'consent_training' => $request->boolean('consent_training'),
+                ]);
+
+                return response()->json([
+                    'reply' => '⚠️ Gagal menganalisis gambar: '.$cnnResult['message'],
+                    'scan_id' => $newScan->id,
+                ], 503);
             }
 
             $label = $cnnResult['label'];
@@ -72,7 +88,7 @@ class ChatController extends Controller
                 'model_version' => $cnnResult['model_version'],
                 'status' => 'accepted',
                 'initial_analysis' => 'Gambar diunggah via Chat',
-                'consent_training' => true,
+                'consent_training' => $request->boolean('consent_training'),
             ]);
 
             // Siapkan Base64 untuk Groq
@@ -145,11 +161,20 @@ class ChatController extends Controller
             }
         } catch (\Throwable $e) {
             Log::error('Groq chat request failed.', ['exception' => $e]);
+            if ($newScan) {
+                $newScan->update([
+                    'status' => 'failed',
+                    'error_code' => 'LLM_SERVICE_UNAVAILABLE',
+                    'initial_analysis' => 'Analisis lanjutan belum tersedia.',
+                ]);
+            }
 
             return response()->json([
                 'reply' => '⚠️ Layanan AI belum tersedia. Silakan coba lagi.',
             ], 502);
         }
+
+        $aiReply .= "\n\n> ".self::DISCLAIMER;
 
         // 5. SIMPAN BALASAN AI
         Chat::create([

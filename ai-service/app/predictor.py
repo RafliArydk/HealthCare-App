@@ -1,4 +1,6 @@
 from pathlib import Path
+import logging
+
 import tensorflow as tf
 import numpy as np
 from PIL import Image
@@ -10,6 +12,7 @@ from .schemas import PredictionResponse
 MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "model_cnn.keras"
 MODEL_VERSION_PATH = MODEL_PATH.with_name("model_version.txt")
 CLASS_NAMES = ['luka', 'obat', 'tidak_relevan'] # Urutan sesuai abjad folder saat training
+logger = logging.getLogger(__name__)
 
 class Predictor:
     def __init__(self) -> None:
@@ -20,11 +23,11 @@ class Predictor:
         if MODEL_PATH.exists():
             try:
                 self.model = tf.keras.models.load_model(MODEL_PATH)
-                print("✅ Model CNN berhasil dimuat!")
+                logger.info("CNN model loaded successfully.")
             except Exception as e:
-                print(f"❌ Gagal memuat model: {e}")
+                logger.error("Failed to load CNN model: %s", e)
         else:
-            print(f"⚠️ File model tidak ditemukan di: {MODEL_PATH}")
+            logger.warning("CNN model file not found at: %s", MODEL_PATH)
 
     @staticmethod
     def _read_model_version() -> str:

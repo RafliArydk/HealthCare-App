@@ -16,7 +16,9 @@ predictor = Predictor()
 
 def verify_internal_token(x_ai_service_token: str | None = Header(default=None)) -> None:
     expected_token = os.getenv("AI_SERVICE_TOKEN")
-    if expected_token and x_ai_service_token != expected_token:
+    if not expected_token:
+        raise HTTPException(status_code=503, detail="AI service token is not configured")
+    if x_ai_service_token != expected_token:
         raise HTTPException(status_code=401, detail="Invalid AI service token")
 
 

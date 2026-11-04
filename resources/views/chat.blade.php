@@ -44,7 +44,7 @@
                     </div>
                     <div class="w-full">
                         <div class="bg-white border border-gray-100 p-5 rounded-2xl rounded-tl-none shadow-sm text-sm text-gray-700 leading-relaxed text-left">
-                            <img src="{{ asset('storage/' . $scan->image_path) }}" class="w-full max-h-48 object-contain bg-gray-50 rounded-xl mb-4 border border-gray-100">
+                            <img src="{{ route('scan.image', $scan) }}" class="w-full max-h-48 object-contain bg-gray-50 rounded-xl mb-4 border border-gray-100">
                             <div class="prose prose-sm max-w-none">
                                 {!! Str::markdown($scan->initial_analysis) !!}
                             </div>
@@ -127,6 +127,10 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
                 </button>
             </form>
+            <label class="flex items-center justify-center gap-2 mt-3 text-[11px] text-gray-500 cursor-pointer">
+                <input type="checkbox" id="chatConsent" class="rounded border-gray-300 text-[#0ea5e9] focus:ring-[#0ea5e9]">
+                <span>Saya setuju gambar chat digunakan secara anonim untuk meningkatkan AI.</span>
+            </label>
             <p class="text-center text-[10px] text-gray-400 mt-3">CareBot dapat membuat kesalahan. Selalu verifikasi informasi medis dengan dokter.</p>
         </div>
     </div>
@@ -136,6 +140,7 @@
         const input = document.getElementById('messageInput');
         const chatArea = document.getElementById('chatArea');
         const btnSend = document.getElementById('btnSend');
+        const chatConsent = document.getElementById('chatConsent');
         const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
         const userInitial = "{{ strtoupper(substr(Auth::user()->name, 0, 2)) }}";
         const userAvatar = @json(Auth::user()->profile_photo_path ? asset('storage/'.Auth::user()->profile_photo_path) : null);
@@ -189,6 +194,10 @@
             e.preventDefault();
             const text = input.value.trim();
             if (!text && !selectedFile) return;
+            if (selectedFile && !chatConsent.checked) {
+                alert('Setujui penggunaan gambar untuk training terlebih dahulu.');
+                return;
+            }
 
             appendUserMessage(text, selectedFile);
             input.value = '';
@@ -203,6 +212,8 @@
             const formData = new FormData();
             formData.append('message', text);
             if (currentFile) formData.append('image', currentFile);
+            if (currentFile) formData.append('consent_training', chatConsent.checked ? '1' : '0');
+            chatConsent.checked = false;
 
             try {
                 // Gunakan rute yang sesuai

@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\Log;
 
 class AIService
 {
+    private const ALLOWED_LABELS = ['luka', 'obat', 'tidak_relevan'];
+
     /**
      * Mengirim gambar ke Python FastAPI untuk klasifikasi CNN
      *
@@ -26,13 +28,17 @@ class AIService
                 ->attach('file', file_get_contents($imagePath), 'image.jpg')
                 ->post($url);
 
+            $label = $response->json('label');
             if ($response->successful()
-                && is_string($response->json('label'))
+                && is_string($label)
+                && in_array($label, self::ALLOWED_LABELS, true)
                 && is_numeric($response->json('confidence_score'))
-                && is_string($response->json('model_version'))) {
+                && is_string($response->json('model_version'))
+                && (float) $response->json('confidence_score') >= 0
+                && (float) $response->json('confidence_score') <= 1) {
                 return [
                     'success' => true,
-                    'label' => $response->json('label'),
+                    'label' => $label,
                     'confidence' => (float) $response->json('confidence_score'),
                     'model_version' => $response->json('model_version'),
                 ];
@@ -40,6 +46,7 @@ class AIService
 
             Log::error('AI Service returned an invalid response.', [
                 'status' => $response->status(),
+                'label' => $label,
             ]);
 
             return ['success' => false, 'message' => 'Gagal dari Python API.'];

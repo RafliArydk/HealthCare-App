@@ -1,7 +1,7 @@
 """Retrain the CNN locally from consented user data.
 
 The CSV is produced by the admin dataset export. Images are resolved from
-Laravel's storage/app/public directory, so no cloud upload is required.
+Laravel's storage/app/private directory, so no cloud upload is required.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def parse_args() -> argparse.Namespace:
     root = Path(__file__).resolve().parent
     return argparse.Namespace(
         manifest=Path(os.getenv("RETRAIN_MANIFEST", root / "storage" / "app" / "dataset" / "dataset.csv")),
-        image_root=Path(os.getenv("RETRAIN_IMAGE_ROOT", root / "storage" / "app" / "public" / "scans")),
+        image_root=Path(os.getenv("RETRAIN_IMAGE_ROOT", root / "storage" / "app" / "private" / "scans")),
         base_dataset=Path(os.getenv("RETRAIN_BASE_DATASET", root / "ai-service" / "dataset" / "train")),
         output=Path(os.getenv("RETRAIN_OUTPUT", root / "ai-service" / "models" / "model_cnn.keras")),
         epochs=int(os.getenv("RETRAIN_EPOCHS", "8")),
@@ -155,7 +155,6 @@ def train(staging: Path, output: Path, epochs: int, batch_size: int, validation_
 
     inputs = tf.keras.Input(shape=(*IMAGE_SIZE, 3))
     x = augmentation(inputs)
-    x = tf.keras.layers.Rescaling(1.0 / 255.0)(x)
     x = base(x, training=False)
     x = tf.keras.layers.GlobalAveragePooling2D()(x)
     x = tf.keras.layers.Dropout(0.25)(x)

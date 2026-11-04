@@ -98,12 +98,14 @@ Jadi, visi akhir aplikasi kita adalah: **"Aplikasi Web Medis dengan Otak Ganda (
 
 ## 6. Retraining lokal dari VS Code
 
-Training awal tetap dilakukan di Google Colab menggunakan dataset Kaggle. Untuk feedback loop, admin dapat mengekspor dataset ber-consent dari halaman admin, menyimpan CSV hasil ekspor di `storage/app/dataset/dataset.csv`, lalu menjalankan dari root proyek:
+Training awal tetap dilakukan di Google Colab menggunakan dataset RoboFlowUniverse. Untuk feedback loop, admin dapat mengekspor dataset ber-consent dari halaman admin, menyimpan CSV hasil ekspor di `storage/app/dataset/dataset.csv`, lalu menjalankan dari root proyek:
 
 ```powershell
 python train_retrain.py --manifest storage/app/dataset/dataset.csv
 ```
 
-Secara default script hanya mengambil gambar user dari `storage/app/public/scans`, memvalidasi tiga kelas, dan melakukan fine-tuning head MobileNetV2 di laptop. Dataset awal tidak otomatis ikut dilatih ulang. Jika ingin menggabungkannya secara eksplisit, tambahkan `--include-base-dataset`. Model lama dicadangkan otomatis sebelum `ai-service/models/model_cnn.keras` diganti. Gunakan `--dry-run` untuk memeriksa jumlah data tanpa melatih.
+Secara default script hanya mengambil gambar user dari `storage/app/private/scans`, memvalidasi tiga kelas, dan melakukan fine-tuning head MobileNetV2 di laptop. Dataset awal tidak otomatis ikut dilatih ulang. Jika ingin menggabungkannya secara eksplisit, tambahkan `--include-base-dataset`. Model lama dicadangkan otomatis sebelum `ai-service/models/model_cnn.keras` diganti. Gunakan `--dry-run` untuk memeriksa jumlah data tanpa melatih.
 
 Data user hanya boleh masuk melalui export admin yang sudah memfilter `consent_training = true` dan scan berhasil. Setelah model selesai dibuat, restart FastAPI agar model dan `model_version.txt` terbaru dimuat.
+
+Alternatif yang lebih praktis adalah mengatur `AI_RETRAIN_ENABLED=true`, lalu menjalankan `php artisan ai:retrain --include-base-dataset`. Command ini membuat manifest langsung dari database dan hanya mengambil scan berhasil yang telah memberi consent. Jadwalkan command pada waktu maintenance; jangan menjalankan retraining pada setiap upload karena prosesnya berat dan model baru harus divalidasi terlebih dahulu.

@@ -30,7 +30,7 @@ Laravel mengirim gambar ke FastAPI untuk klasifikasi terlebih dahulu. Hanya labe
 | AI service | Python 3.10+, FastAPI, Uvicorn |
 | Vision model | TensorFlow/Keras, MobileNetV2 transfer learning, 224×224 |
 | LLM | Groq OpenAI-compatible API |
-| Storage | Laravel public disk |
+| Storage | Laravel private local disk for scan images; public disk only for non-sensitive profile photos |
 
 ## 3. Struktur Target
 
@@ -111,7 +111,8 @@ Gunakan `config('services.groq.*')`, bukan `env()` langsung di controller. `.env
 - Escape output AI sebelum dirender.
 - Jangan log API key, gambar mentah, atau data sensitif.
 - Gunakan token internal Laravel–FastAPI.
-- Audit `SCAN_REJECTED` dan `SCAN_SUCCESS` dicatat untuk alur scan utama.
+- Audit `SCAN_REJECTED`, `SCAN_SUCCESS`, dan `SCAN_FAILED` dicatat untuk alur scan utama.
 - File invalid → 422 tanpa panggilan AI; FastAPI timeout atau Groq 401/429/5xx → pesan aman tanpa secret.
-- Status `failed` tersedia untuk kebutuhan lifecycle scan, tetapi kegagalan layanan eksternal saat ini dikembalikan sebagai error aman dan belum membuat record `failed`.
+- Kegagalan layanan CNN atau Groq membuat record `failed` dan menyimpan error code tanpa mengekspos detail provider.
+- Gambar scan hanya dapat diakses melalui route terautentikasi oleh pemilik scan atau admin.
 - Kondisi darurat wajib dirujuk ke tenaga medis/UGD.

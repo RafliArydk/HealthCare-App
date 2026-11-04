@@ -23,6 +23,8 @@ $env:AI_SERVICE_TOKEN="token_lokal"
 uvicorn app.main:app --reload --port 8001
 ```
 
+`AI_SERVICE_TOKEN` wajib diisi. Endpoint prediksi akan menolak request jika token tidak dikonfigurasi atau tidak cocok.
+
 Health check:
 
 ```powershell

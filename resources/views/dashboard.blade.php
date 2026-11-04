@@ -80,7 +80,7 @@
                     @if($latestScan)
                         <!-- Area Gambar -->
                         <div class="w-full h-64 bg-gray-200 rounded-xl mb-6 flex items-center justify-center relative overflow-hidden group">
-                            <img src="{{ asset('storage/' . $latestScan->image_path) }}" class="w-full h-full object-contain">
+                            <img src="{{ route('scan.image', $latestScan) }}" class="w-full h-full object-contain">
                             <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-bold text-gray-700 shadow-sm">
                                 Scan {{ ucfirst($latestScan->type ?? $latestScan->cnn_label ?? 'ditolak') }} · {{ $latestScan->created_at->diffForHumans() }}
                             </div>

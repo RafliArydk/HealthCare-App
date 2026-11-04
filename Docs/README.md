@@ -79,9 +79,6 @@ Upload → validasi → CNN/FastAPI → confidence gate → kategori otomatis (`
 
 ## Pindah PC ke laptop
 
-Clone/pull source dari Git, lalu pindahkan manual `.env`, dump database MySQL, dan `public/storage` bila riwayat gambar diperlukan. `vendor` dan `node_modules` dibuat ulang dengan `composer install` dan `npm install`.
+Clone/pull source dari Git, lalu pindahkan manual `.env` dan dump database MySQL bila data diperlukan. Gambar scan disimpan di `storage/app/private` dan diakses melalui route aplikasi yang terproteksi. `vendor` dan `node_modules` dibuat ulang dengan `composer install` dan `npm install`.
 
-| Nama | Email | Password | Role |
-|---|---|---|---|
-| User Test | `usertest@gmail.com` | `password` | `user` |
-| Admin | `admin@gmail.com` | `admin123` | `admin` |
+Buat akun user dan admin melalui seeder atau proses administrasi lokal. Jangan menyimpan password demo di dokumentasi atau repository.

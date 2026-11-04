@@ -28,6 +28,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/scan', [ScanController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('scan.store');
+    Route::get('/scans/{scan}/image', [ScanController::class, 'image'])
+        ->name('scan.image');
 
     Route::get('/chat/{scan?}', ChatPageController::class)->name('chat.index');
 
