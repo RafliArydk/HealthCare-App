@@ -177,65 +177,63 @@
 
     <!-- Script Kekuatan Sandi -->
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('registerForm').addEventListener('submit', function (event) {
-                const button = document.getElementById('registerSubmitButton');
-                if (this.dataset.submitting === 'true') {
-                    event.preventDefault();
-                    return;
-                }
-                this.dataset.submitting = 'true';
-                button.disabled = true;
-                button.textContent = 'Memproses...';
-                this.setAttribute('aria-busy', 'true');
+        document.getElementById('registerForm').addEventListener('submit', function (event) {
+            const button = document.getElementById('registerSubmitButton');
+            if (this.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            this.dataset.submitting = 'true';
+            button.disabled = true;
+            button.textContent = 'Memproses...';
+            this.setAttribute('aria-busy', 'true');
+        });
+
+        const passwordInput = document.getElementById('password');
+        const strengthText = document.getElementById('strength-text');
+        const strengthBar = document.getElementById('strength-bar');
+
+        document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+            button.addEventListener('click', function() {
+                const input = document.getElementById(button.dataset.togglePassword);
+                if (!input) return;
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                button.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
             });
+        });
 
-            const passwordInput = document.getElementById('password');
-            const strengthText = document.getElementById('strength-text');
-            const strengthBar = document.getElementById('strength-bar');
+        passwordInput.addEventListener('input', function() {
+            const val = passwordInput.value;
+            let score = 0;
 
-            document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-                button.addEventListener('click', function() {
-                    const input = document.getElementById(button.dataset.togglePassword);
-                    if (!input) return;
-                    const isHidden = input.type === 'password';
-                    input.type = isHidden ? 'text' : 'password';
-                    button.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-                });
-            });
+            if (val.length >= 8) score++;
+            if (val.match(/[a-z]/)) score++;
+            if (val.match(/[A-Z]/)) score++;
+            if (val.match(/[0-9]/)) score++;
+            if (val.match(/[^a-zA-Z0-9]/)) score++;
 
-            passwordInput.addEventListener('input', function() {
-                const val = passwordInput.value;
-                let score = 0;
-
-                if (val.length >= 8) score++;
-                if (val.match(/[a-z]/)) score++;
-                if (val.match(/[A-Z]/)) score++;
-                if (val.match(/[0-9]/)) score++;
-                if (val.match(/[^a-zA-Z0-9]/)) score++;
-
-                if (val.length === 0) {
-                    strengthText.innerText = 'Kekuatan sandi: Menunggu';
-                    strengthText.className = 'text-[10px] text-gray-500';
-                    strengthBar.style.width = '0%';
-                    strengthBar.className = 'h-1.5 rounded-full w-0 transition-all duration-300';
-                } else if (score <= 2) {
-                    strengthText.innerText = 'Kekuatan sandi: Lemah';
-                    strengthText.className = 'text-[10px] text-red-500 font-semibold';
-                    strengthBar.style.width = '33%';
-                    strengthBar.className = 'h-1.5 rounded-full bg-red-500 transition-all duration-300';
-                } else if (score <= 4) {
-                    strengthText.innerText = 'Kekuatan sandi: Sedang';
-                    strengthText.className = 'text-[10px] text-yellow-500 font-semibold';
-                    strengthBar.style.width = '66%';
-                    strengthBar.className = 'h-1.5 rounded-full bg-yellow-400 transition-all duration-300';
-                } else {
-                    strengthText.innerText = 'Kekuatan sandi: Kuat';
-                    strengthText.className = 'text-[10px] text-green-500 font-semibold';
-                    strengthBar.style.width = '100%';
-                    strengthBar.className = 'h-1.5 rounded-full bg-green-500 transition-all duration-300';
-                }
-            });
+            if (val.length === 0) {
+                strengthText.innerText = 'Kekuatan sandi: Menunggu';
+                strengthText.className = 'text-[10px] text-gray-500';
+                strengthBar.style.width = '0%';
+                strengthBar.className = 'h-1.5 rounded-full w-0 transition-all duration-300';
+            } else if (score <= 2) {
+                strengthText.innerText = 'Kekuatan sandi: Lemah';
+                strengthText.className = 'text-[10px] text-red-500 font-semibold';
+                strengthBar.style.width = '33%';
+                strengthBar.className = 'h-1.5 rounded-full bg-red-500 transition-all duration-300';
+            } else if (score <= 4) {
+                strengthText.innerText = 'Kekuatan sandi: Sedang';
+                strengthText.className = 'text-[10px] text-yellow-500 font-semibold';
+                strengthBar.style.width = '66%';
+                strengthBar.className = 'h-1.5 rounded-full bg-yellow-400 transition-all duration-300';
+            } else {
+                strengthText.innerText = 'Kekuatan sandi: Kuat';
+                strengthText.className = 'text-[10px] text-green-500 font-semibold';
+                strengthBar.style.width = '100%';
+                strengthBar.className = 'h-1.5 rounded-full bg-green-500 transition-all duration-300';
+            }
         });
     </script>
 </x-guest-layout>

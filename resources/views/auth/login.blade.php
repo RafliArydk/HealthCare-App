@@ -114,27 +114,25 @@
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            document.getElementById('loginForm').addEventListener('submit', function (event) {
-                const button = document.getElementById('loginSubmitButton');
-                if (this.dataset.submitting === 'true') {
-                    event.preventDefault();
-                    return;
-                }
-                this.dataset.submitting = 'true';
-                button.disabled = true;
-                button.textContent = 'Memproses...';
-                this.setAttribute('aria-busy', 'true');
-            });
+        document.getElementById('loginForm').addEventListener('submit', function (event) {
+            const button = document.getElementById('loginSubmitButton');
+            if (this.dataset.submitting === 'true') {
+                event.preventDefault();
+                return;
+            }
+            this.dataset.submitting = 'true';
+            button.disabled = true;
+            button.textContent = 'Memproses...';
+            this.setAttribute('aria-busy', 'true');
+        });
 
-            document.querySelectorAll('[data-toggle-password]').forEach((button) => {
-                button.addEventListener('click', function () {
-                    const input = document.getElementById(button.dataset.togglePassword);
-                    if (!input) return;
-                    const isHidden = input.type === 'password';
-                    input.type = isHidden ? 'text' : 'password';
-                    button.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
-                });
+        document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+            button.addEventListener('click', function () {
+                const input = document.getElementById(button.dataset.togglePassword);
+                if (!input) return;
+                const isHidden = input.type === 'password';
+                input.type = isHidden ? 'text' : 'password';
+                button.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
             });
         });
     </script>
