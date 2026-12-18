@@ -1,8 +1,13 @@
 *.log
 .DS_Store
 .env
+DEMO_ACCOUNTS.md
 .env.*
 !.env.example
+*.key
+*.pem
+*.p12
+*.pfx
 .phpactor.json
 .phpunit.result.cache
 /.agents/
@@ -34,6 +39,8 @@ healthcare_db
 *.zip
 
 # AI & Python
+.venv/
+venv/
 __pycache__/
 .python-temp/
 *.pyc
@@ -52,3 +59,10 @@ ai-service/dataset/
 ai-service/dataset_raw/
 storage/app/dataset/
 notebooks/.ipynb_checkpoints/
+
+# Local database exports and user data
+/database/*.sql
+/storage/app/private/**
+!/storage/app/private/.gitignore
+/storage/app/public/**
+!/storage/app/public/.gitignore

@@ -38,5 +38,17 @@
 @media(max-width:760px){
     .landing-nav-wrap{padding-top:7px}
     .section-shell,.landing-nav{width:calc(100% - 20px)}
+    .landing-nav{height:56px;min-height:56px;padding-block:8px;gap:8px;flex-wrap:nowrap}
+    .landing-nav-links,.landing-nav-links.is-open{display:none}
+    .landing-nav-actions{order:2;margin-left:auto}
     .hero{grid-template-columns:1fr;padding-top:48px}
+}
+
+@media(max-width:420px){
+    .landing-nav .landing-brand{gap:6px;font-size:14px}
+    .landing-nav .landing-brand .brand-mark{width:27px;height:27px}
+    .landing-nav-actions .button{padding:7px 8px;font-size:10px}
+    .landing-profile-trigger{gap:4px;padding:3px 5px 3px 3px}
+    .landing-profile-avatar{width:26px;height:26px}
+    .landing-profile-trigger svg{width:11px;height:11px}
 }

@@ -1,118 +1,60 @@
-# Technical Requirements Document (TRD)
+# Rancangan Teknis — HealthCare
 
-## HealthCare — Hybrid AI
-
-**Versi:** 2.1
-**Referensi:** PRD 2.1 dan Proposal HealthCare, 27 Oktober 2026
-
-## 1. Arsitektur Implementasi
+## Arsitektur
 
 ```text
-Browser → Laravel 13 Web/Orchestrator → MySQL
-                  │
-                  ▼
-          Python FastAPI AI Service
-          preprocessing → MobileNetV2 → label + confidence
-                                      │ > 0.70 dan label valid
-                                      ▼
-                                  Groq API
+Browser → Laravel → MySQL
+              ├── FastAPI → MobileNetV2
+              └── Groq API (hanya setelah confidence gate lolos)
 ```
 
-Laravel mengirim gambar ke FastAPI untuk klasifikasi terlebih dahulu. Hanya label `luka` atau `obat` dengan confidence di atas 0.70 yang diteruskan ke Groq; label CNN tersebut menjadi kategori scan kanonik dan tidak dipilih manual oleh pengguna.
+Laravel menangani autentikasi, validasi input, penyimpanan scan, alur chat, dan orkestrasi AI. Gambar scan tersimpan pada disk lokal privat; akses gambar melalui route aplikasi yang memeriksa pemilik scan atau role admin.
 
-## 2. Stack Teknologi
+## Teknologi
 
-| Layer | Teknologi |
-|---|---|
-| Web/backend | PHP 8.3+, Laravel 13 |
-| UI | Blade, Tailwind CSS, Alpine.js, Vite |
-| Database | MySQL; SQLite untuk eksperimen/test lokal |
-| AI service | Python 3.10+, FastAPI, Uvicorn |
-| Vision model | TensorFlow/Keras, MobileNetV2 transfer learning, 224×224 |
-| LLM | Groq OpenAI-compatible API |
-| Storage | Laravel private local disk for scan images; public disk only for non-sensitive profile photos |
+- PHP 8.3+ dan Laravel 13
+- MySQL untuk penyimpanan lokal
+- Python, FastAPI, TensorFlow/Keras, Pillow, dan NumPy
+- MobileNetV2 dalam format `.keras`
+- Groq API untuk penjelasan lanjutan
+- Blade dan Vite untuk antarmuka
 
-## 3. Struktur Target
+## Layanan AI internal
 
-```text
-HealthCare-app/
-├── app/ config/ database/ public/ resources/ routes/ tests/
-├── ai-service/
-│   ├── app/main.py
-│   ├── app/predictor.py
-│   ├── app/schemas.py
-│   ├── models/
-│   ├── requirements.txt
-│   └── README.md
-└── Docs/
-```
+- Health check: `GET /health`
+- Prediksi: `POST /api/v1/predict`, multipart field `file`
+- Tipe gambar yang diterima: JPEG, PNG, dan WEBP; maksimum 10 MB
+- Prediksi dilindungi token internal yang sama pada konfigurasi FastAPI dan Laravel.
 
-## 4. Kontrak API Internal
+Respons prediksi berisi `label`, `confidence_score`, dan `model_version`. Label yang dikenal adalah `luka`, `obat`, dan `tidak_relevan`.
 
-`POST /api/v1/predict` menerima multipart field `file`, maksimal 10 MB.
+## Alur scan dan status
 
-```json
-{
-  "label": "luka",
-  "confidence_score": 0.87,
-  "model_version": "mobilenetv2-v1"
-}
-```
+1. Laravel memvalidasi file dan catatan pengguna, lalu mengirim gambar ke FastAPI.
+2. Bila layanan AI gagal, scan dicatat sebagai `failed` dan respons yang aman ditampilkan.
+3. Hasil dengan label `tidak_relevan` atau confidence `<= 0.70` dicatat sebagai `rejected`; Groq tidak dipanggil.
+4. Hasil lain diteruskan ke Groq. Jika Groq gagal, scan dicatat sebagai `failed`.
+5. Hasil yang berhasil disimpan sebagai `accepted` bersama label CNN, confidence, versi model, dan disclaimer.
 
-Label wajib `luka`, `obat`, atau `tidak_relevan`. Laravel harus menolak response yang tidak sesuai schema.
+Nilai `status` yang digunakan: `pending`, `accepted`, `rejected`, atau `failed`.
 
-Alur Laravel: validasi → panggil FastAPI → reject bila label tidak relevan/skor `<= 0.70` → simpan gambar → susun prompt → panggil Groq → tambahkan disclaimer → simpan dan tampilkan.
+## Penghapusan riwayat
 
-## 5. Schema Data Implementasi
+Pengguna dapat menghapus scan miliknya beserta gambar dan chat terkait, atau menghapus pesan chat pada satu scan tanpa menghapus hasil scan. Kedua aksi memverifikasi kepemilikan scan; audit log tetap dipertahankan.
 
-Tabel `users`, `scans`, `chats`, dan `audit_logs` sudah digunakan. Kolom hybrid AI pada `scans` adalah:
+## Konfigurasi lokal
 
-```text
-cnn_label string nullable
-confidence_score decimal(5,4) nullable
-model_version string nullable
-status string (`pending`, `accepted`, `rejected`, atau `failed`)
-error_code string nullable
-```
+Konfigurasi disimpan di `.env` root dan tidak boleh dimasukkan ke Git:
 
-Tabel `audit_logs` berisi `id`, `user_id`, `scan_id`, `event_type`, `metadata` JSON, dan timestamps.
+- Laravel/MySQL: `APP_KEY`, `DB_*`
+- FastAPI: `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`
+- Groq: `GROQ_API_KEY`, `GROQ_VISION_MODEL`, `GROQ_TIMEOUT`, `GROQ_MAX_TOKENS`, `GROQ_TEMPERATURE`
 
-Semua query riwayat wajib membatasi `user_id` dari session. Jangan menghapus data lama secara destruktif.
+Gunakan `config/services.php` sebagai sumber konfigurasi service Laravel. Detail menjalankan layanan ada di [Panduan Demo Lokal](../DEMO.md).
 
-## 6. Konfigurasi
+## Batasan operasional
 
-```env
-GROQ_API_KEY=isi_di_file_lokal_saja
-GROQ_VISION_MODEL=qwen/qwen3.8-27b
-GROQ_TIMEOUT=30
-GROQ_MAX_TOKENS=800
-GROQ_TEMPERATURE=0.4
-AI_SERVICE_URL=http://127.0.0.1:8001
-AI_SERVICE_TOKEN=token_lokal
-```
-
-Gunakan `config('services.groq.*')`, bukan `env()` langsung di controller. `.env` tidak boleh di-commit.
-
-## 7. Non-Functional Requirements
-
-| ID | Requirement | Target |
-|---|---|---|
-| NFR-01 | P95 scan end-to-end | ≤ 5 detik bila layanan tersedia |
-| NFR-02 | Upload | Maksimal 10 MB |
-| NFR-03 | Keamanan | CSRF, auth, ownership, rate limit, secret server-side |
-| NFR-04 | Keselamatan | Tidak ada bypass confidence gate |
-| NFR-05 | Error eksternal | Timeout dan 4xx/5xx ditangani aman |
-| NFR-06 | Kompatibilitas | Browser modern dan mobile responsive |
-
-## 8. Keamanan dan Error
-
-- Lindungi route scan/chat dengan `auth` dan cek pemilik scan.
-- Terapkan rate limit untuk scan dan chat.
-- Escape output AI sebelum dirender.
-- Jangan log API key, gambar mentah, atau data sensitif.
-- Gunakan token internal Laravel–FastAPI.
-- Audit `SCAN_REJECTED`, `SCAN_SUCCESS`, dan `SCAN_FAILED` dicatat untuk alur scan utama.
-- File invalid → 422 tanpa panggilan AI; FastAPI timeout atau Groq 401/429/5xx → pesan aman tanpa secret.
-- Kegagalan layanan CNN atau Groq membuat record `failed` dan menyimpan error code tanpa mengekspos detail provider.
-- Gambar scan hanya dapat diakses melalui route terautentikasi oleh pemilik scan atau admin.
-- Kondisi darurat wajib dirujuk ke tenaga medis/UGD.
+- Demo hanya untuk loopback lokal; jangan membuka server debug atau secret ke jaringan publik.
+- Gambar scan dan database berada di lingkungan lokal dan tidak dimaksudkan sebagai penyimpanan production.
+- Confidence gate membatasi kapan Groq dipanggil, tetapi tidak menjamin hasil medis benar.
+- Jangan menggunakan gambar pasien atau data pribadi untuk demo.

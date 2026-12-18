@@ -30,6 +30,38 @@ class AuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard', absolute: false));
     }
 
+    public function test_admins_are_redirected_to_the_admin_dashboard_after_login(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('admin.dashboard', absolute: false));
+    }
+
+    public function test_guest_is_sent_to_the_scan_page_after_logging_in_from_a_protected_scan_link(): void
+    {
+        $user = User::factory()->create();
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('href="'.route('scan.index').'"', false);
+
+        $this->get(route('scan.index'))
+            ->assertRedirect(route('login'));
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $response->assertRedirect(route('scan.index'));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();

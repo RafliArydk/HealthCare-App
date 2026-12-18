@@ -40,6 +40,8 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            // Local development has no email delivery configured; production still requires verification.
+            'email_verified_at' => app()->isLocal() ? now() : null,
             'password' => Hash::make($request->password),
         ]);
 

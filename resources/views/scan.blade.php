@@ -1,7 +1,7 @@
 <x-app-layout>
     <!-- CDN Markdown Parser -->
-    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.0.9/dist/purify.min.js"></script>
 
     <!-- CSS Tambahan untuk Markdown AI -->
     <style>
@@ -14,7 +14,7 @@
     </style>
 
     <!-- Header AI Scan -->
-    <div class="mb-8 relative bg-white rounded-3xl p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center overflow-hidden border border-gray-100 shadow-sm">
+    <div class="relative mb-6 flex flex-col items-start justify-between gap-3 overflow-hidden rounded-3xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 md:flex-row md:items-center md:p-8">
         <div class="relative z-10">
             <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">AI Scan</h2>
             <p class="text-gray-500 mt-2 text-sm font-medium">Unggah foto untuk mendapatkan informasi awal yang relevan.</p>
@@ -28,10 +28,10 @@
     </div>
 
     <!-- Grid 2 Kolom -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-2 xl:gap-8">
 
         <!-- ===== KIRI: Form Scan ===== -->
-        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 flex flex-col">
+        <div class="flex min-w-0 flex-col rounded-3xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 md:p-8">
             <form id="scanForm" enctype="multipart/form-data">
 
                 <!-- Jenis pemeriksaan ditentukan oleh CNN -->
@@ -72,12 +72,12 @@
                 <!-- Input Teks Opsional -->
                 <div class="mb-6">
                     <label class="block text-xs font-bold text-gray-800 mb-2">Nama obat atau catatan (opsional)</label>
-                    <textarea name="notes" rows="3" class="w-full rounded-xl border-gray-200 shadow-sm focus:border-[#0ea5e9] focus:ring-[#0ea5e9] text-sm py-3 px-4 resize-none bg-gray-50/50" placeholder="Contoh: nama yang terlihat pada kemasan..."></textarea>
+                    <textarea name="notes" rows="3" class="w-full min-w-0 resize-none rounded-xl border-gray-200 bg-gray-50/50 px-4 py-3 text-sm shadow-sm focus:border-[#0ea5e9] focus:ring-[#0ea5e9]" placeholder="Contoh: nama yang terlihat pada kemasan..."></textarea>
                 </div>
 
                 <!-- KOTAK MEDIA (Kamera / Upload / Preview) -->
                 <div class="mb-4">
-                    <div class="relative w-full h-72 border-2 border-dashed border-[#0ea5e9]/30 rounded-2xl bg-[#f0f9ff] overflow-hidden flex flex-col items-center justify-center">
+                    <div class="relative flex h-64 w-full flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-[#0ea5e9]/30 bg-[#f0f9ff] sm:h-72">
 
                         <!-- 1. Placeholder (Awal) -->
                         <div id="placeholderState" class="flex flex-col items-center justify-center text-center p-4">
@@ -107,11 +107,11 @@
                 </div>
 
                 <!-- Tombol Aksi Bawah -->
-                <div class="grid grid-cols-2 gap-3 mb-6">
-                    <button type="button" onclick="prepareForUpload()" class="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 text-xs font-bold rounded-xl shadow-sm hover:bg-gray-50 hover:text-[#0ea5e9] transition">
+                <div class="mb-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                    <button type="button" onclick="prepareForUpload()" class="min-h-11 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-[#0ea5e9]">
                         Gunakan foto/video
                     </button>
-                    <button type="button" id="btnToggleCamera" onclick="toggleCamera()" class="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 text-xs font-bold rounded-xl shadow-sm hover:bg-gray-50 hover:text-[#0ea5e9] transition">
+                    <button type="button" id="btnToggleCamera" onclick="toggleCamera()" class="min-h-11 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-xs font-bold text-gray-700 shadow-sm transition hover:bg-gray-50 hover:text-[#0ea5e9]">
                         Gunakan kamera
                     </button>
                 </div>
@@ -119,18 +119,16 @@
                 <input type="file" id="imageInput" name="image" accept="image/*" class="hidden">
 
                 <!-- Checkbox Consent -->
-                <div class="mb-6 flex items-start">
-                    <div class="flex items-center h-5">
-                        <input id="consent" name="consent_training" type="checkbox" value="1" required
-                            class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 text-[#0ea5e9] cursor-pointer">
-                    </div>
-                    <label for="consent" class="ml-2 text-xs font-normal text-gray-600 cursor-pointer leading-tight">
+                <label for="consent" class="mb-6 flex items-start gap-2 text-xs font-normal text-gray-600 cursor-pointer leading-tight select-none">
+                    <input id="consent" name="consent_training" type="checkbox" value="1" required
+                        class="relative z-10 mt-0.5 block h-5 w-5 shrink-0 appearance-auto border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 text-[#0ea5e9] cursor-pointer">
+                    <span>
                         Saya setuju gambar ini digunakan secara anonim untuk meningkatkan akurasi AI HealthCare di masa depan.
-                    </label>
-                </div>
+                    </span>
+                </label>
 
                 <!-- Tombol Submit -->
-                <button type="submit" id="btnSubmit" class="w-full bg-[#0ea5e9] text-white py-3.5 rounded-xl font-bold hover:bg-[#0284c7] transition shadow-md shadow-blue-200 flex items-center justify-center gap-2 mb-4 disabled:opacity-50 disabled:cursor-not-allowed">
+                <button type="submit" id="btnSubmit" class="mb-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0ea5e9] py-3.5 font-bold text-white shadow-md shadow-blue-200 transition hover:bg-[#0284c7] disabled:cursor-not-allowed disabled:opacity-50">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                     <span id="btnText">Analisis dengan AI</span>
                 </button>
@@ -141,14 +139,14 @@
         </div>
 
         <!-- ===== KANAN: Hasil Analisis ===== -->
-        <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 flex flex-col h-full min-h-[500px]">
+        <div class="flex h-full min-h-[320px] min-w-0 flex-col rounded-3xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 md:p-8 xl:min-h-[500px]">
             <div class="mb-6">
                 <h3 class="font-bold text-gray-900 text-lg">Hasil analisis</h3>
                 <p class="text-xs text-gray-500 mt-1">Hasil akan muncul di bagian ini</p>
             </div>
 
             <!-- Empty State -->
-            <div class="flex-1 flex flex-col items-center justify-center text-center p-8 border border-gray-100 rounded-2xl bg-gray-50/50">
+            <div class="flex flex-1 flex-col items-center justify-center rounded-2xl border border-gray-100 bg-gray-50/50 p-5 text-center sm:p-8">
                 <div class="w-20 h-20 bg-white rounded-3xl shadow-sm border border-gray-100 flex items-center justify-center mb-6 text-[#0ea5e9]">
                     <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm14 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"></path></svg>
                 </div>
@@ -308,8 +306,12 @@
         }
 
         function renderMarkdown(value) {
-            const html = marked.parse(String(value ?? ''));
-            return DOMPurify.sanitize(html);
+            const text = String(value ?? '');
+            if (typeof marked === 'undefined' || typeof DOMPurify === 'undefined') {
+                return `<p>${escapeHtml(text).replace(/\n/g, '<br>')}</p>`;
+            }
+
+            return DOMPurify.sanitize(marked.parse(text));
         }
 
         function escapeHtml(value) {
@@ -361,7 +363,7 @@
 
                             <div class="flex gap-2 mb-3">
                                 <span class="bg-blue-100 text-blue-700 text-xs font-bold px-2.5 py-1 rounded-md border border-blue-200">CNN: ${data.cnn_label.toUpperCase()}</span>
-                                <span class="bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md border border-green-200">Akurasi: ${(data.confidence * 100).toFixed(1)}%</span>
+                                <span class="bg-green-100 text-green-700 text-xs font-bold px-2.5 py-1 rounded-md border border-green-200">Keyakinan model: ${(data.confidence * 100).toFixed(1)}%</span>
                             </div>
 
                             <h4 class="text-lg font-bold text-[#0ea5e9] mb-3 flex items-center gap-2">
@@ -381,9 +383,13 @@
                             </div>
 
                             <!-- TOMBOL TANYA LANJUT -->
-                            <a href="/chat/${data.scan_id}" class="w-full bg-[#0ea5e9] text-white py-3 rounded-xl font-bold hover:bg-[#0284c7] transition shadow-md shadow-blue-200 flex items-center justify-center gap-2 mb-3">
+                            <a href="{{ route('chat.index') }}/${encodeURIComponent(data.scan_id)}" class="w-full bg-[#0ea5e9] text-white py-3 rounded-xl font-bold hover:bg-[#0284c7] transition shadow-md shadow-blue-200 flex items-center justify-center gap-2 mb-3">
                                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
                                 Tanya CareBot Lanjutan
+                            </a>
+
+                            <a href="${escapeHtml(data.download_url)}" class="w-full bg-white border border-blue-200 text-[#0284c7] py-3 rounded-xl font-bold hover:bg-blue-50 transition flex items-center justify-center gap-2 mb-3">
+                                Unduh Hasil (PDF)
                             </a>
 
                             <!-- TOMBOL SCAN ULANG -->
@@ -397,13 +403,61 @@
                     btnText.innerText = 'Selesai';
                 } else {
                     // 2. TAMPILAN JIKA DITOLAK GUARDRAIL (Status 422 dari Laravel)
+                    const cnnLabels = {
+                        luka: 'Luka',
+                        obat: 'Kemasan obat',
+                        tidak_relevan: 'Tidak relevan'
+                    };
+                    const hasClassification = ['irrelevant_image', 'low_confidence'].includes(data.rejection_reason)
+                        && Object.prototype.hasOwnProperty.call(cnnLabels, data.cnn_label)
+                        && Number.isFinite(data.confidence)
+                        && data.confidence >= 0
+                        && data.confidence <= 1
+                        && Number.isFinite(data.confidence_threshold);
+                    const isIrrelevant = data.rejection_reason === 'irrelevant_image';
+                    const score = hasClassification ? (data.confidence * 100).toFixed(1) : null;
+                    const threshold = hasClassification ? (data.confidence_threshold * 100).toFixed(0) : null;
+                    const acceptanceMessage = isIrrelevant
+                        ? 'Kategori yang didukung: luka atau kemasan obat.'
+                        : `Ambang minimum untuk analisis lanjutan: ${threshold}%.`;
+                    const rejectionTitle = isIrrelevant
+                        ? 'Foto tidak dikenali sebagai obat atau luka'
+                        : 'Keyakinan model belum cukup';
+                    const rejectionDetails = hasClassification
+                        ? `
+                            <div class="w-full max-w-md text-left bg-white rounded-xl border border-red-100 p-4 mb-4">
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <span class="text-sm text-gray-600">Prediksi model</span>
+                                    <span class="text-sm font-bold text-gray-800">${cnnLabels[data.cnn_label]}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-3 mb-2">
+                                    <span class="text-sm text-gray-600">Skor keyakinan model</span>
+                                    <span class="text-sm font-bold text-gray-800">${score}%</span>
+                                </div>
+                                <div
+                                    class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden mb-3"
+                                    role="progressbar"
+                                    aria-label="Skor keyakinan ${cnnLabels[data.cnn_label]}"
+                                    aria-valuemin="0"
+                                    aria-valuemax="100"
+                                    aria-valuenow="${score}"
+                                >
+                                    <div class="h-full bg-sky-500 rounded-full" style="width: ${score}%"></div>
+                                </div>
+                                <p class="text-xs text-gray-500">${acceptanceMessage}</p>
+                            </div>
+                            <p class="text-sm text-red-700 mb-3">${escapeHtml(data.message || 'Gambar tidak dapat diteruskan ke analisis.')}</p>
+                            <p class="text-xs text-gray-600 mb-5">Skor ini adalah keyakinan model terhadap kelas prediksi, bukan jaminan akurasi atau diagnosis medis. Jika foto seharusnya menampilkan luka atau kemasan obat, coba ambil ulang dengan objek terlihat utuh, fokus, dan pencahayaan cukup.</p>
+                        `
+                        : `<p class="text-sm text-red-600 font-medium mb-6">${escapeHtml(data.message || 'Sistem tidak dapat memproses gambar ini.')}</p>`;
+
                     resultDiv.innerHTML = `
-                        <div class="w-full h-full flex flex-col items-center justify-center text-center p-6 bg-red-50 rounded-xl border border-red-200">
+                        <div class="w-full h-full overflow-y-auto flex flex-col items-center justify-start text-center p-5 bg-red-50 rounded-xl border border-red-200">
                             <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 shadow-sm">
                                 <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
                             </div>
-                            <h4 class="text-xl font-bold text-red-700 mb-2">Gambar Ditolak</h4>
-                            <p class="text-sm text-red-600 font-medium mb-6">${escapeHtml(data.message || 'Sistem tidak dapat memproses gambar ini.')}</p>
+                            <h4 class="text-xl font-bold text-red-700 mb-4">${hasClassification ? rejectionTitle : 'Gambar Ditolak'}</h4>
+                            ${rejectionDetails}
 
                             <button type="button" onclick="resetApp()" class="px-6 py-2.5 bg-white border border-red-200 text-red-600 font-bold text-sm rounded-xl hover:bg-red-50 transition shadow-sm">
                                 Coba Scan Ulang

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable([
     'user_id',
     'image_path',
+    'notes',
     'type',
     'cnn_label',
     'confidence_score',

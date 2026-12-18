@@ -1,6 +1,6 @@
 <x-app-layout>
     <!-- Header Sambutan -->
-    <div class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="mb-8 flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
         <div>
             <h2 class="text-3xl font-extrabold text-gray-900 tracking-tight">Selamat Datang, {{ explode(' ', Auth::user()->name)[0] }} 👋</h2>
             <p class="text-gray-500 mt-2 text-sm">Bagaimana kabarmu hari ini? Ini ringkasan aktivitas kesehatanmu.</p>
@@ -14,7 +14,7 @@
     </div>
 
     <!-- ===== 4 KARTU STATISTIK ===== -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <!-- Card 1: Total -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-between">
             <div class="flex justify-between items-start mb-4">
@@ -58,25 +58,25 @@
                 <div class="w-8 h-8 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg></div>
             </div>
             <div>
-                <h3 class="text-3xl font-bold text-gray-900">--</h3>
+                <h3 class="text-3xl font-bold text-gray-900">{{ str_pad($chatCount, 2, '0', STR_PAD_LEFT) }}</h3>
                 <p class="text-xs font-semibold text-gray-500 mt-1">Percakapan</p>
             </div>
         </div>
     </div>
 
     <!-- Grid Utama (Kiri 2/3, Kanan 1/3) -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-3 xl:gap-8">
 
         <!-- ===== KIRI: Hasil Scan Terakhir ===== -->
-        <div class="lg:col-span-2">
-            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-gray-100 h-full flex flex-col">
-                <div class="flex justify-between items-center mb-6">
+        <div class="xl:col-span-2">
+            <div class="flex h-full flex-col rounded-3xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6 md:p-8">
+                <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
                     <h3 class="font-bold text-gray-900 text-lg">Hasil Scan Terakhir</h3>
                     <a href="{{ route('history.index') }}" class="text-sm font-semibold text-[#0ea5e9] hover:underline">Lihat Semua Riwayat</a>
                 </div>
 
                 <!-- Card Detail Scan Dinamis -->
-                <div class="bg-gray-50 rounded-2xl p-6 border border-gray-100 flex-1 flex flex-col">
+                <div class="flex flex-1 flex-col rounded-2xl border border-gray-100 bg-gray-50 p-4 sm:p-6">
                     @if($latestScan)
                         <!-- Area Gambar -->
                         <div class="w-full h-64 bg-gray-200 rounded-xl mb-6 flex items-center justify-center relative overflow-hidden group">

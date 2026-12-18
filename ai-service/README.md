@@ -1,34 +1,14 @@
 # HealthCare AI Service
 
-Internal FastAPI service for the Hybrid AI flow. The service loads the MobileNetV2 model from `models/model_cnn.keras`.
+Layanan internal FastAPI untuk klasifikasi gambar pada alur demo HealthCare. Layanan memuat model CNN dari `models/model_cnn.keras` dan versi model dari `models/model_version.txt`.
 
-## Local retraining
+## Endpoint
 
-Training awal dapat dilakukan di Google Colab. Untuk feedback loop dari data user yang sudah mendapat consent, jalankan `python train_retrain.py` dari root repository. Lihat `Docs/IMPLEMENTATION PLAN.md` untuk format CSV export admin, opsi `--dry-run`, dan alur backup model.
+- `GET /health` — status layanan dan status pemuatan model.
+- `POST /api/v1/predict` — prediksi gambar dengan multipart field `file`; memerlukan token internal.
 
-## Setup on Windows
+Prediksi hanya menerima JPEG, PNG, atau WEBP hingga 10 MB. Laravel menggunakan label dan confidence dari layanan ini untuk menentukan apakah gambar ditolak atau diteruskan ke Groq.
 
-```powershell
-cd ai-service
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+## Menjalankan demo
 
-## Run
-
-```powershell
-$env:AI_SERVICE_TOKEN="token_lokal"
-uvicorn app.main:app --reload --port 8001
-```
-
-`AI_SERVICE_TOKEN` wajib diisi. Endpoint prediksi akan menolak request jika token tidak dikonfigurasi atau tidak cocok.
-
-Health check:
-
-```powershell
-Invoke-RestMethod http://127.0.0.1:8001/health
-```
-
-The prediction response includes the active value from `models/model_version.txt`, or `mobilenetv2-v1` when no version file exists.
+Instruksi menjalankan FastAPI, pemeriksaan health, dan alur demo lengkap tersedia di [Panduan Demo Lokal](../DEMO.md). Tidak ada instruksi instalasi atau deployment di sini.

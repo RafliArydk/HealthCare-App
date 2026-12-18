@@ -15,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 class ScanController extends Controller
 {
     private const DISCLAIMER = 'Peringatan: Ini bukan diagnosis medis. Informasi ini bersifat edukatif dan tidak menggantikan pemeriksaan tenaga kesehatan.';
+    private const CLASSIFICATION_CONFIDENCE_THRESHOLD = 0.70;
 
     public function store(Request $request, AIService $aiService): Response
     {
@@ -68,12 +69,16 @@ class ScanController extends Controller
             $modelVersion = $cnnResult['model_version'];
 
             // LANGKAH 2: GUARDRAIL GATE
-            if ($label === 'tidak_relevan' || $confidence <= 0.70) {
-                $errorMessage = 'Gambar ditolak. ';
-                if ($label === 'tidak_relevan') {
-                    $errorMessage .= 'Sistem mendeteksi gambar ini bukan luka atau obat. Silakan unggah gambar yang sesuai.';
+            if ($label === 'tidak_relevan' || $confidence <= self::CLASSIFICATION_CONFIDENCE_THRESHOLD) {
+                $rejectionReason = $label === 'tidak_relevan' ? 'irrelevant_image' : 'low_confidence';
+                $confidencePercent = number_format($confidence * 100, 1);
+
+                if ($rejectionReason === 'irrelevant_image') {
+                    $errorMessage = 'Model mengelompokkan gambar sebagai tidak relevan dengan fitur scan obat/luka (skor keyakinan '.$confidencePercent.'%). Fitur ini hanya menerima kemasan obat atau luka yang terlihat jelas. Foto kulit normal tanpa luka dapat termasuk kategori tidak relevan.';
                 } else {
-                    $errorMessage .= 'Sistem tidak yakin dengan gambar ini (Keyakinan AI: '.round($confidence * 100).'%). Pastikan foto jelas dan cukup cahaya.';
+                    $predictedType = $label === 'luka' ? 'luka' : 'kemasan obat';
+                    $thresholdPercent = number_format(self::CLASSIFICATION_CONFIDENCE_THRESHOLD * 100, 0);
+                    $errorMessage = 'Model memprediksi gambar sebagai '.$predictedType.' dengan skor keyakinan '.$confidencePercent.'%, tetapi belum melewati ambang minimal '.$thresholdPercent.'%. Gambar tidak diteruskan ke analisis lanjutan.';
                 }
 
                 $scan = Scan::create([
@@ -103,6 +108,11 @@ class ScanController extends Controller
                 return response()->json([
                     'success' => false,
                     'message' => $errorMessage,
+                    'rejection_reason' => $rejectionReason,
+                    'cnn_label' => $label,
+                    'confidence' => $confidence,
+                    'confidence_threshold' => self::CLASSIFICATION_CONFIDENCE_THRESHOLD,
+                    'scan_id' => $scan->id,
                 ], 422);
             }
 
@@ -168,6 +178,7 @@ Berikan jawaban dengan format Markdown yang rapi. Jangan pernah memberi diagnosi
                 $scan = Scan::create([
                     'user_id' => Auth::id(),
                     'image_path' => $path,
+                    'notes' => $safeNotes,
                     'type' => $detectedType,
                     'cnn_label' => $label,
                     'confidence_score' => $confidence,
@@ -200,6 +211,7 @@ Berikan jawaban dengan format Markdown yang rapi. Jangan pernah memberi diagnosi
             $scan = Scan::create([
                 'user_id' => Auth::id(),
                 'image_path' => $path,
+                'notes' => $safeNotes,
                 'type' => $detectedType,
                 'cnn_label' => $label,
                 'confidence_score' => $confidence,
@@ -229,6 +241,7 @@ Berikan jawaban dengan format Markdown yang rapi. Jangan pernah memberi diagnosi
                 'type' => $detectedType,
                 'confidence' => $confidence,
                 'scan_id' => $scan->id,
+                'download_url' => route('scans.download', $scan),
             ]);
         }
 

@@ -9,11 +9,16 @@ class Chat extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['scan_id', 'sender', 'message'];
+    protected $fillable = ['user_id', 'scan_id', 'conversation_id', 'sender', 'message'];
 
     // Relasi: 1 Chat milik 1 Scan
     public function scan()
     {
         return $this->belongsTo(Scan::class);
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

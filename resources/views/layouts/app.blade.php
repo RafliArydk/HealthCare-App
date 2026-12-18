@@ -5,19 +5,13 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>HealthCare AI</title>
-        <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
-
-        <!-- Alpine.js untuk Dropdown Menu -->
-        <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#f8fafc]">
-        <div class="flex h-screen overflow-hidden app-shell">
+        <div class="app-shell flex h-dvh min-w-0 overflow-hidden">
 
             <!-- ===== SIDEBAR KIRI ===== -->
-            <aside class="w-72 bg-white border-r border-gray-100 flex-col hidden md:flex z-20 app-sidebar">
+            <aside class="app-sidebar hidden w-72 shrink-0 flex-col border-r border-gray-100 bg-white md:flex md:z-20">
 
                 <!-- Logo Area (Bisa Diklik ke Landing Page) -->
                 <a href="{{ url('/') }}" class="h-20 flex items-center px-8 border-b border-gray-50 hover:bg-gray-50 transition cursor-pointer">
@@ -178,7 +172,7 @@
                                 @endif
                                 <div>
                                     <p class="text-sm font-bold text-gray-900">{{ Auth::user()->name }}</p>
-                                    <p class="text-[11px] text-gray-500 capitalize">Akun {{ Auth::user()->role }}</p>
+                                    <p class="text-[11px] text-gray-500">{{ Auth::user()->role === 'admin' ? 'Akun admin' : 'Akun pengguna' }}</p>
                                 </div>
                             </div>
                             <form method="POST" action="{{ route('logout') }}">
@@ -193,16 +187,22 @@
             </aside>
 
             <!-- ===== KONTEN KANAN ===== -->
-            <main class="flex-1 flex flex-col overflow-hidden relative bg-[#f0f9ff]">
+            <main class="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-[#f0f9ff]">
 
                 <!-- Header (Topbar) -->
-                <header class="h-20 bg-white border-b border-gray-100 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10 app-header">
+                <header class="app-header z-10 flex h-20 shrink-0 items-center justify-between border-b border-gray-100 bg-white px-3 sm:px-6 lg:px-8">
 
                     <!-- Breadcrumb Dinamis -->
-                    <div class="flex items-center min-w-0 text-sm">
-                        <span class="text-gray-400 font-medium">HealthCare AI</span>
-                        <span class="mx-2 text-gray-300">/</span>
-                        <span class="font-bold text-gray-800 truncate max-w-[48vw] sm:max-w-none">
+                    <a href="{{ url('/') }}" aria-label="HealthCare AI - ke halaman utama" class="inline-flex min-w-0 items-center gap-2 md:hidden">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0ea5e9] text-white shadow-sm">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M12 4v16m8-8H4"></path></svg>
+                        </span>
+                        <span class="truncate text-sm font-bold tracking-tight text-gray-900">HealthCareAI</span>
+                    </a>
+                    <div class="hidden min-w-0 items-center gap-2 text-sm md:flex">
+                        <span class="font-medium text-gray-400">HealthCare AI</span>
+                        <span class="text-gray-300">/</span>
+                        <span class="max-w-[45vw] truncate font-bold text-gray-800 sm:max-w-none">
                             @if(request()->routeIs('admin.dashboard'))
                                 Dashboard Admin
                             @elseif(request()->routeIs('admin.monitoring'))
@@ -231,7 +231,7 @@
                     <div class="relative ml-auto shrink-0" x-data="{ open: false }">
 
                         <!-- Tombol Avatar -->
-                        <button @click="open = !open" class="flex items-center gap-2 focus:outline-none rounded-xl p-1.5 hover:bg-gray-50 transition">
+                        <button @click="open = !open" :aria-expanded="open" aria-haspopup="true" aria-label="Buka menu akun dan navigasi" class="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-gray-50 focus:outline-none">
                             <span class="hidden sm:block text-right">
                                 <span class="block text-xs font-bold text-gray-800">{{ Auth::user()->name }}</span>
                                 <span class="block text-[10px] {{ Auth::user()->role === 'admin' ? 'text-violet-600' : 'text-gray-500' }}">
@@ -248,7 +248,7 @@
 
                         <!-- Menu Dropdown -->
                         <div x-show="open" @click.away="open = false"
-                             class="absolute top-full right-0 mt-3 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50 overflow-hidden"
+                             class="absolute right-0 top-full z-50 mt-3 max-h-[calc(100dvh-6rem)] w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl border border-gray-100 bg-white py-2 shadow-xl"
                              style="display: none;">
 
                             <div class="px-5 py-3 border-b border-gray-50 bg-gray-50/50 mb-1">
@@ -258,9 +258,14 @@
 
                             @if(Auth::user()->role === 'user')
                                 <a href="{{ route('dashboard') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Dashboard</a>
+                                <a href="{{ route('scan.index') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">AI Scan</a>
+                                <a href="{{ route('chat.index') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">CareBot Chat</a>
                                 <a href="{{ route('history.index') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Riwayat</a>
                             @else
                                 <a href="{{ route('admin.dashboard') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Dashboard Admin</a>
+                                <a href="{{ route('admin.monitoring') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Monitoring Scan</a>
+                                <a href="{{ route('admin.users') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Data Pengguna</a>
+                                <a href="{{ route('admin.reports') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Laporan</a>
                             @endif
 
                             <a href="{{ route('settings.index') }}" class="block px-5 py-2.5 text-sm text-gray-700 hover:bg-blue-50 hover:text-[#0ea5e9] transition">Pengaturan Akun</a>
@@ -280,7 +285,7 @@
                 </header>
 
                 <!-- Konten Dinamis -->
-                <div class="flex-1 overflow-y-auto p-4 sm:p-6 md:p-10 app-content">
+                <div class="app-content min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 md:p-10">
                     {{ $slot }}
                 </div>
             </main>

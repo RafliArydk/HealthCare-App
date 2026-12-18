@@ -5,20 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="HealthCare membantu mengenali obat dan luka ringan dengan panduan awal berbasis AI.">
     <title>{{ config('app.name', 'HealthCare') }} — Panduan kesehatan awal</title>
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/landing.css') }}">
 </head>
 <body class="landing-page">
     @php
-        $scanUrl = Auth::check() ? route('scan.index') : route('login');
+        $scanUrl = route('scan.index');
         $chatUrl = Auth::check() ? route('chat.index') : route('login');
     @endphp
 
     <header class="landing-nav-wrap">
         <nav class="landing-nav" aria-label="Navigasi utama">
             <a href="{{ url('/') }}" class="landing-brand"><span class="brand-mark">+</span><span>{{ config('app.name', 'HealthCare') }}</span></a>
-            <div class="landing-nav-links" id="landing-menu">
+            <div class="landing-nav-links">
                 <a href="#fitur">Fitur</a>
                 <a href="#cara-kerja">Cara Kerja</a>
                 <a href="#informasi">Informasi</a>
@@ -65,9 +63,6 @@
                     <a href="{{ route('register') }}" class="button button-primary">Daftar</a>
                 @endauth
             </div>
-            <button class="landing-menu-toggle" type="button" aria-label="Buka menu" aria-controls="landing-menu" aria-expanded="false">
-                <span></span><span></span><span></span>
-            </button>
         </nav>
     </header>
 
@@ -86,15 +81,13 @@
                 </div>
             </div>
             <div class="scan-demo-card" aria-label="Pratinjau scan HealthCare">
-                <label for="hero-image-input" class="scan-dropzone" id="scan-dropzone">
+                <a href="{{ $scanUrl }}" class="scan-dropzone" id="scan-dropzone" aria-label="Buka halaman AI Scan">
                     <span class="scan-icon" id="scan-icon">
                         <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m13-5v3a2 2 0 0 1-2 2h-3"/><path d="M8 12h.01M16 12h.01M12 8h.01M12 16h.01"/></svg>
                     </span>
-                    <img src="" alt="Preview foto yang dipilih" id="hero-image-preview" hidden>
-                    <strong id="scan-dropzone-label">Letakkan foto di sini</strong>
-                    <small>atau klik untuk memilih gambar</small>
-                    <input id="hero-image-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-                </label>
+                    <strong>Buka halaman scan</strong>
+                    <small>Masuk untuk memilih foto obat atau luka</small>
+                </a>
                 <div class="scan-result-heading">
                     <span id="scan-result-label">Contoh hasil: Luka lecet ringan</span>
                     <b id="scan-confidence">92% yakin</b>
@@ -194,44 +187,15 @@
     </footer>
 
     <script>
-        const menuButton = document.querySelector('.landing-menu-toggle');
-        const navLinks = document.querySelector('.landing-nav-links');
-        menuButton?.addEventListener('click', () => {
-            const open = navLinks.classList.toggle('is-open');
-            menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
-        });
-
         document.querySelectorAll('.landing-nav-links a[href^="#"], .hero-actions a[href^="#"]').forEach((link) => {
             link.addEventListener('click', (event) => {
                 const target = document.querySelector(link.getAttribute('href'));
                 if (!target) return;
                 event.preventDefault();
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                navLinks.classList.remove('is-open');
-                menuButton?.setAttribute('aria-expanded', 'false');
             });
         });
 
-        const imageInput = document.querySelector('#hero-image-input');
-        const preview = document.querySelector('#hero-image-preview');
-        const dropzone = document.querySelector('#scan-dropzone');
-        const label = document.querySelector('#scan-dropzone-label');
-        const icon = document.querySelector('#scan-icon');
-
-        imageInput?.addEventListener('change', (event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (file.size > 10 * 1024 * 1024) {
-                label.textContent = 'Ukuran maksimal 10 MB';
-                imageInput.value = '';
-                return;
-            }
-            preview.src = URL.createObjectURL(file);
-            preview.hidden = false;
-            icon.hidden = true;
-            label.textContent = file.name;
-            dropzone.classList.add('has-image');
-        });
     </script>
 </body>
 </html>

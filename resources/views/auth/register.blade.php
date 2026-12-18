@@ -92,13 +92,13 @@
                     <h1 class="text-3xl font-bold text-gray-900 mb-1">Buat akun</h1>
                     <p class="text-gray-500 mb-6 text-sm">Hanya butuh satu menit.</p>
 
-                    <form method="POST" action="{{ route('register') }}">
+                    <form id="registerForm" method="POST" action="{{ route('register') }}">
                         @csrf
 
                         <!-- Name -->
                         <div class="mb-4">
                             <label for="name" class="block text-xs font-semibold text-gray-600 mb-1">Nama lengkap</label>
-                            <input id="name" type="text" name="name" :value="old('name')" required autofocus autocomplete="name"
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus autocomplete="name"
                                 class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-3 px-4" placeholder="Nama kamu" />
                             <x-input-error :messages="$errors->get('name')" class="mt-1" />
                         </div>
@@ -106,7 +106,7 @@
                         <!-- Email -->
                         <div class="mb-4">
                             <label for="email" class="block text-xs font-semibold text-gray-600 mb-1">Email</label>
-                            <input id="email" type="email" name="email" :value="old('email')" required autocomplete="username"
+                            <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="username"
                                 class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-3 px-4" placeholder="nama@email.com" />
                             <x-input-error :messages="$errors->get('email')" class="mt-1" />
                         </div>
@@ -117,9 +117,9 @@
                             <div class="relative">
                                 <input id="password" type="password" name="password" required autocomplete="new-password"
                                     class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-3 px-4 pr-10" placeholder="Minimal 8 karakter" />
-                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400">
+                                <button type="button" data-toggle-password="password" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-400 hover:text-[#0ea5e9]" aria-label="Tampilkan kata sandi">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                </div>
+                                </button>
                             </div>
                             <x-input-error :messages="$errors->get('password')" class="mt-1" />
 
@@ -140,9 +140,9 @@
                             <div class="relative">
                                 <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
                                     class="block w-full rounded-xl border-gray-200 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm py-3 px-4 pr-10" placeholder="Ulangi kata sandi" />
-                                <div class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400">
+                                <button type="button" data-toggle-password="password_confirmation" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-gray-400 hover:text-[#0ea5e9]" aria-label="Tampilkan konfirmasi kata sandi">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                </div>
+                                </button>
                             </div>
                             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1" />
                         </div>
@@ -150,15 +150,15 @@
                         <!-- Syarat & Ketentuan -->
                         <div class="mb-6 flex items-start">
                             <div class="flex items-center h-5">
-                                <input id="terms" name="terms" type="checkbox" required
-                                    class="w-4 h-4 border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 text-[#0ea5e9] cursor-pointer">
+                                <input id="terms" name="terms" value="1" type="checkbox" required
+                                    class="relative z-10 block w-5 h-5 appearance-auto border border-gray-300 rounded bg-gray-50 focus:ring-3 focus:ring-blue-300 text-[#0ea5e9] cursor-pointer">
                             </div>
                             <label for="terms" class="ml-2 text-xs font-normal text-gray-600 cursor-pointer leading-tight">
                                 Saya setuju dengan <a href="#" class="text-[#0ea5e9] font-semibold hover:underline">Syarat & Ketentuan</a> serta kebijakan privasi.
                             </label>
                         </div>
 
-                        <button type="submit" class="w-full bg-[#0ea5e9] text-white py-3 rounded-xl font-semibold hover:bg-[#0284c7] transition shadow-md shadow-blue-200">
+                        <button id="registerSubmitButton" type="submit" class="w-full bg-[#0ea5e9] text-white py-3 rounded-xl font-semibold hover:bg-[#0284c7] transition shadow-md shadow-blue-200 disabled:cursor-wait disabled:opacity-70">
                             Daftar
                         </button>
 
@@ -178,9 +178,31 @@
     <!-- Script Kekuatan Sandi -->
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('registerForm').addEventListener('submit', function (event) {
+                const button = document.getElementById('registerSubmitButton');
+                if (this.dataset.submitting === 'true') {
+                    event.preventDefault();
+                    return;
+                }
+                this.dataset.submitting = 'true';
+                button.disabled = true;
+                button.textContent = 'Memproses...';
+                this.setAttribute('aria-busy', 'true');
+            });
+
             const passwordInput = document.getElementById('password');
             const strengthText = document.getElementById('strength-text');
             const strengthBar = document.getElementById('strength-bar');
+
+            document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+                button.addEventListener('click', function() {
+                    const input = document.getElementById(button.dataset.togglePassword);
+                    if (!input) return;
+                    const isHidden = input.type === 'password';
+                    input.type = isHidden ? 'text' : 'password';
+                    button.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+                });
+            });
 
             passwordInput.addEventListener('input', function() {
                 const val = passwordInput.value;

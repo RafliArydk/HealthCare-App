@@ -4,8 +4,9 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ChatPageController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\HistoryController;
+use App\Http\Controllers\PdfDownloadController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\SettingsController;
@@ -30,7 +31,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('scan.store');
     Route::get('/scans/{scan}/image', [ScanController::class, 'image'])
         ->name('scan.image');
+    Route::get('/scans/{scan}/download', [PdfDownloadController::class, 'scan'])
+        ->name('scans.download');
 
+    Route::get('/chat/download', [PdfDownloadController::class, 'directChat'])->name('chat.download');
+    Route::get('/chat/{scan}/download', [PdfDownloadController::class, 'scanChat'])->name('chat.download.scan');
     Route::get('/chat/{scan?}', ChatPageController::class)->name('chat.index');
 
     Route::post('/chat/send', [ChatController::class, 'sendDirect'])
@@ -40,9 +45,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/chat/{scan}/send', [ChatController::class, 'send'])
         ->middleware('throttle:30,1')
         ->name('chat.send.scan');
+    Route::delete('/chat/{scan}/history', [ChatController::class, 'clearHistory'])
+        ->name('chat.history.destroy');
 
     Route::get('/history', [HistoryController::class, 'index'])->name('history.index');
     Route::get('/history/export', [HistoryController::class, 'export'])->name('history.export');
+    Route::delete('/history/{scan}', [HistoryController::class, 'destroy'])->name('history.destroy');
     Route::get('/settings', SettingsController::class)->name('settings.index');
 
     Route::get('/help', HelpController::class)->name('help.index');

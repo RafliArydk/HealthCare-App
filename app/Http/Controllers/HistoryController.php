@@ -2,9 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Scan;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class HistoryController extends Controller
@@ -52,6 +55,21 @@ class HistoryController extends Controller
 
             fclose($handle);
         }, 'riwayat-scan-'.now()->format('Ymd_His').'.csv', ['Content-Type' => 'text/csv']);
+    }
+
+    public function destroy(Scan $scan): RedirectResponse
+    {
+        $scan = Auth::user()->scans()->findOrFail($scan->id);
+        $disk = Storage::disk('local');
+
+        if ($disk->exists($scan->image_path) && ! $disk->delete($scan->image_path)) {
+            return back()->withErrors(['scan' => 'Gambar scan gagal dihapus. Riwayat belum dihapus.']);
+        }
+
+        $scan->delete();
+
+        return redirect()->route('history.index')
+            ->with('status', 'Riwayat scan dan chat terkait berhasil dihapus.');
     }
 
     private function validatedFilters(Request $request, bool $includeSearch = true): array
