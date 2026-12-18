@@ -1,34 +1,34 @@
 # Panduan Demo Lokal HealthCare
 
-Dokumen ini berisi persiapan singkat, cara menyalakan layanan, dan urutan demo aplikasi di laptop ini. Ini bukan panduan instalasi atau deployment.
+Panduan ini untuk menjalankan dan mempresentasikan prototipe pada laptop lokal. Bukan panduan instalasi production atau deployment publik.
 
-## Sebelum mulai
+## Persiapan
 
-- Pastikan dependency proyek dan virtual environment `ai-service\.venv` yang sudah ada tetap tersedia.
-- Buka Laragon dan nyalakan MySQL. Apache tidak diperlukan karena Laravel dijalankan dengan `artisan serve`.
-- Pastikan `.env` di root proyek sudah berisi konfigurasi database, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, dan `GROQ_API_KEY`. Jangan tampilkan atau bagikan nilai secret saat presentasi.
-- Akun demo user dan admin tersedia di [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). File itu hanya ada di laptop ini dan diabaikan Git; tidak perlu registrasi atau verifikasi email untuk akun demo tersebut.
-- Untuk demo scan, siapkan gambar JPG, PNG, atau WEBP berukuran maksimal 10 MB. Gunakan gambar demo, bukan foto pasien atau data kesehatan pribadi.
+- Dependency PHP/Node dan virtual environment `ai-service\.venv` sudah tersedia.
+- Nyalakan MySQL dari Laragon. Laravel dijalankan melalui `artisan serve`; Apache tidak diperlukan.
+- Siapkan `.env` root tanpa menampilkan nilai credential. Variabel yang dipakai mencakup `APP_KEY`, `DB_*`, `MAIL_*` sesuai mailer, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_SERVICE_TIMEOUT`, `GROQ_API_KEY`, `GROQ_VISION_MODEL`, `GROQ_TIMEOUT`, `GROQ_MAX_TOKENS`, dan `GROQ_TEMPERATURE`.
+- File akun demo lokal, jika tersedia, ada di [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). File itu tidak dilacak Git; jangan commit atau membagikan kredensialnya. Akun baru perlu melewati verifikasi email.
+- Gunakan gambar demonstrasi JPG/PNG/WEBP maksimal 10 MB, bukan foto pasien atau data kesehatan pribadi.
 
-## Menyalakan aplikasi
+## Menjalankan layanan
 
-Jalankan setiap perintah layanan di terminal PowerShell tersendiri dan biarkan terminal tetap terbuka selama demo.
+Buka terminal PowerShell terpisah untuk setiap proses dan biarkan tetap berjalan.
 
 ### Terminal 1 — FastAPI dan model CNN
 
 ```powershell
 cd C:\laragon\www\HealthCare-App\ai-service
-$env:AI_SERVICE_TOKEN = "<salin nilai AI_SERVICE_TOKEN dari .env di root proyek>"
+$env:AI_SERVICE_TOKEN = "<nilai AI_SERVICE_TOKEN dari .env root>"
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8001
 ```
 
-Nilai token di terminal harus sama dengan `AI_SERVICE_TOKEN` pada `.env` Laravel. Setelah server menyala, periksa statusnya di terminal lain:
+Periksa status melalui terminal lain:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8001/health | Format-List status,model_loaded,model_version
 ```
 
-Pastikan `status` bernilai `ok` dan `model_loaded` bernilai `True` sebelum melanjutkan demo scan.
+Lanjutkan hanya bila `status` adalah `ok` dan `model_loaded` adalah `True`. Nilai token terminal harus sama dengan konfigurasi Laravel; jangan menaruh token ke file dokumentasi.
 
 ### Terminal 2 — Laravel
 
@@ -44,87 +44,46 @@ cd C:\laragon\www\HealthCare-App
 npm run dev
 ```
 
-Buka **http://127.0.0.1:8000** di browser. Gunakan alamat lokal ini; server demo tidak perlu dibuka ke jaringan publik.
+Buka http://127.0.0.1:8000. Gunakan loopback lokal saja. Untuk memeriksa build produksi aset, jalankan `npm run build`; itu bukan pengganti server Vite saat demo interaktif.
 
 ## Alur presentasi
 
-1. Tampilkan halaman utama dan ringkas tujuan aplikasi: memberi informasi awal tentang gambar obat atau luka, bukan membuat diagnosis.
-2. Masuk dengan akun **user** dari `DEMO_ACCOUNTS.md`, lalu tunjukkan dashboard dan ringkasan aktivitas. Akun **admin** dapat dipakai untuk langkah monitoring opsional.
-3. Buka **AI Scan**, pilih gambar demo yang jelas, tambahkan catatan bila perlu, setujui checkbox yang diperlukan, lalu jalankan analisis.
-4. Jelaskan alur hasil: CNN/FastAPI memprediksi label dan confidence terlebih dahulu. Label tidak relevan atau confidence `<= 0.70` ditolak; hanya hasil yang lolos gate diteruskan ke Groq.
-5. Tunjukkan hasil analisis dan disclaimer. Bila hasil ditolak, tunjukkan pesan penolakan dan bahwa analisis lanjutan tidak dijalankan.
-6. Lanjutkan dengan chat terkait scan, lalu tunjukkan riwayat pemeriksaan.
-7. Jika tersedia akun admin, tunjukkan dashboard atau monitoring admin sebagai bagian opsional.
+1. Tampilkan halaman utama dan jelaskan tujuan edukatif serta batasan medis.
+2. Login sebagai user; tunjukkan dashboard, AI Scan, riwayat, dan CareBot. Admin dapat dipakai untuk bagian monitoring.
+3. Kirim gambar demo dan jelaskan bahwa Laravel menyimpan gambar pada storage privat, lalu meminta prediksi FastAPI/MobileNetV2.
+4. Terangkan confidence gate: label `tidak_relevan` atau confidence `<= 0,70` ditolak dan tidak diteruskan untuk analisis gambar Groq.
+5. Untuk hasil yang lolos, tunjukkan penjelasan dan disclaimer. Bila hasil ditolak atau layanan gagal, jelaskan status/pesan gagal yang tampil.
+6. Tunjukkan CareBot: pertanyaan teks diklasifikasikan sebagai `HEALTH` atau `OTHER`; gambar chat juga melewati CNN dan gate.
+7. Dari Detail Scan atau Riwayat Pemeriksaan, tunjukkan unduhan PDF scan yang diterima; pada CareBot tunjukkan unduhan PDF transkrip mandiri atau chat terkait scan. Tunjukkan ekspor CSV riwayat pengguna bila diperlukan.
+8. Pada sesi admin, tunjukkan dashboard/monitoring/laporan dan ekspor dataset CSV yang hanya memuat scan berlabel, diterima, dan memiliki consent training.
 
-Prediksi bergantung pada gambar dan model; jangan menjanjikan bahwa gambar tertentu pasti diterima atau menghasilkan label tertentu. Hasil hanya untuk demonstrasi dan edukasi awal, bukan saran medis profesional.
+Prediksi bergantung pada gambar dan model; jangan menjanjikan penerimaan atau label tertentu. Hasil AI bukan saran medis profesional.
+
+## Pemeriksaan dan skenario demo
+
+- Coba gambar tidak relevan, confidence di bawah atau tepat `0,70`, serta gambar yang lolos gate. Prediksi konkret bergantung pada model; jangan mengarang hasil.
+- Coba file tidak didukung atau lebih dari 10 MB, layanan FastAPI mati, dan layanan Groq gagal. Pastikan UI tidak menyajikan kegagalan sebagai analisis sukses.
+- Uji percakapan CareBot di luar topik dan dalam topik kesehatan.
+- Dengan dua akun berbeda, uji akses silang terhadap detail scan, gambar privat, chat, penghapusan, dan seluruh jenis PDF; akun user tidak boleh mengakses data user lain.
+- Pastikan user biasa ditolak pada halaman admin; akun admin dapat membuka laporan serta ekspor yang sesuai.
+- Panduan tes lengkap ada di [Pengujian dan Checklist Demo](Docs/testing.md).
 
 ## Jika demo bermasalah
 
-- **Health check menunjukkan `model_loaded=False`:** pastikan file model tersedia di `ai-service\models\model_cnn.keras`, lalu mulai ulang FastAPI.
-- **FastAPI membalas 401 atau 503:** samakan token pada terminal FastAPI dan `AI_SERVICE_TOKEN` di `.env`, lalu mulai ulang layanan.
-- **Analisis scan gagal:** pastikan FastAPI tetap berjalan, konfigurasi Groq tersedia di `.env`, dan laptop memiliki koneksi internet.
-- **Tampilan tanpa style atau aset tidak muncul:** pastikan terminal `npm run dev` masih berjalan.
-- **Login ditolak:** gunakan akun yang sudah diverifikasi; untuk akun baru, cek tautan verifikasi lokal di `storage/logs/laravel.log`.
+- **`model_loaded=False`:** pastikan `ai-service\models\model_cnn.keras` tersedia, lalu mulai ulang FastAPI.
+- **FastAPI membalas 401/503:** periksa konfigurasi token internal pada dua layanan tanpa mencetak nilainya.
+- **Scan gagal:** pastikan FastAPI sehat, konfigurasi Groq valid, dan koneksi internet tersedia.
+- **Aset tidak tampil:** pastikan proses `npm run dev` masih berjalan.
+- **Login/verifikasi gagal:** gunakan akun yang terverifikasi atau periksa email lokal pada log Laravel tanpa membagikan isi yang sensitif.
 
-## Mengakhiri demo
+Hentikan FastAPI, Laravel, dan Vite dengan `Ctrl+C`; matikan MySQL bila sudah tidak digunakan.
 
-Tekan `Ctrl+C` pada terminal FastAPI, Laravel, dan Vite. Setelah itu, hentikan MySQL dari Laragon bila tidak lagi diperlukan.
-
-## Alur aplikasi dan teknologi
-
-### Gambaran arsitektur
-
-Browser mengakses aplikasi Laravel. Laravel menangani autentikasi, halaman, validasi input, penyimpanan riwayat, dan komunikasi dengan dua layanan AI:
+## Arsitektur ringkas
 
 ```text
-Browser
-  └─ Laravel (PHP, Blade)
-       ├─ MySQL: akun, scan, chat, dan log aktivitas
-       ├─ FastAPI (Python): klasifikasi awal gambar dengan CNN
-       └─ Groq API: penjelasan gambar dan jawaban CareBot
+Browser → Laravel ──→ database
+                  ├─→ FastAPI → MobileNetV2 → label/confidence
+                  └─→ Groq (hanya setelah gate; CareBot punya scope check)
 ```
 
-### Alur masuk dan peran
-
-1. Pengguna masuk dengan akun user atau admin.
-2. Laravel memeriksa autentikasi dan peran akun.
-3. User diarahkan ke dashboard pribadi; admin ke dashboard admin yang menampilkan statistik global.
-4. Halaman scan, chat, riwayat, dan pengaturan hanya tersedia setelah login. Jika pengunjung membuka scan dari landing page, ia diminta login lalu dikembalikan ke halaman scan.
-
-### Alur AI Scan
-
-1. User memilih gambar JPG, PNG, atau WEBP (maksimal 10 MB), memberi persetujuan yang diminta, lalu mengirimnya dari halaman scan.
-2. Laravel memvalidasi file dan menyimpan gambar pada storage lokal aplikasi.
-3. Laravel mengirim gambar ke layanan FastAPI internal. Endpoint prediksi dilindungi `AI_SERVICE_TOKEN`.
-4. FastAPI membuka model CNN yang sudah dimuat saat server berjalan, mengubah gambar menjadi RGB berukuran 224 × 224, lalu mengembalikan label (`luka`, `obat`, atau `tidak_relevan`), skor confidence, dan versi model.
-5. Laravel menerapkan guardrail: label `tidak_relevan` atau confidence **70% ke bawah** akan ditolak, dicatat ke riwayat, dan tidak diteruskan ke analisis Groq.
-6. Jika lolos, Laravel mengirim gambar dan konteks singkat ke Groq menggunakan model yang ditentukan `GROQ_VISION_MODEL`. Hasil analisis disimpan bersama label, confidence, dan disclaimer.
-7. User dapat melihat detail hasil, bertanya lanjutan lewat CareBot, atau membuka hasilnya lagi dari riwayat.
-
-Confidence adalah skor keyakinan model terhadap kelas prediksi, bukan jaminan akurasi atau diagnosis medis.
-
-### Alur CareBot
-
-1. Untuk pesan teks, Laravel mengirim pertanyaan terbaru dan konteks percakapan terbatas ke Groq untuk memeriksa apakah topiknya berkaitan dengan kesehatan.
-2. Jika di luar cakupan, CareBot mengirim penolakan yang mengarahkan pengguna kembali ke topik kesehatan. Jika terkait kesehatan, Laravel meminta jawaban CareBot pada panggilan berikutnya.
-3. Saran aktivitas fisik dan gaya hidup sehat masih termasuk cakupan. Pertanyaan matematika, trivia, coding, dan navigasi tidak dijawab.
-4. Jika user mengirim gambar di chat, gambar melewati klasifikasi CNN dan confidence gate terlebih dahulu. Gambar yang lolos dapat diteruskan ke Groq bersama pesan.
-5. Pesan user dan balasan CareBot disimpan agar bisa ditampilkan kembali pada percakapan/riwayat yang sesuai.
-
-### Halaman dashboard dan admin
-
-- Dashboard user merangkum scan dan pesan chat milik user tersebut.
-- Admin dapat memantau scan, akun, laporan, dan audit aktivitas lintas pengguna.
-- Laporan admin dapat difilter berdasarkan 7 hari, 1 bulan, 1 tahun, semua waktu, atau rentang tanggal manual.
-- Ekspor dataset hanya mencakup scan yang lolos, memiliki label CNN, dan memiliki persetujuan penggunaan untuk training.
-
-### Komponen yang digunakan
-
-- **Laravel 13, PHP, Blade** — halaman web, autentikasi, validasi, dan alur aplikasi.
-- **MySQL** — data akun, riwayat scan/chat, dan log audit.
-- **FastAPI, Python, TensorFlow/Keras, MobileNetV2** — layanan klasifikasi gambar internal.
-- **Groq API** — analisis multimodal setelah scan lolos guardrail serta pemeriksaan cakupan dan jawaban CareBot.
-- **Tailwind CSS, Alpine.js, Vite** — styling, interaksi antarmuka, dan aset frontend.
-- **Laragon** — menjalankan MySQL secara lokal pada laptop demo.
-
-Semua komponen ini digunakan untuk demonstrasi lokal. Hasil AI tetap bersifat informasi awal dan tidak menggantikan pemeriksaan tenaga kesehatan.
+Detail route, tabel, versi teknologi, dan status hasil pengujian ada di [Snapshot Teknis untuk Laporan Akhir](Docs/project-snapshot-laporan.md).

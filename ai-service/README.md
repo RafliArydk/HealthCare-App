@@ -1,14 +1,18 @@
 # HealthCare AI Service
 
-Layanan internal FastAPI untuk klasifikasi gambar pada alur demo HealthCare. Layanan memuat model CNN dari `models/model_cnn.keras` dan versi model dari `models/model_version.txt`.
+Layanan FastAPI internal untuk klasifikasi gambar pada prototipe HealthCare. Layanan memuat `models/model_cnn.keras` saat startup dan membaca versi model dari `models/model_version.txt`.
 
-## Endpoint
+## API
 
-- `GET /health` — status layanan dan status pemuatan model.
-- `POST /api/v1/predict` — prediksi gambar dengan multipart field `file`; memerlukan token internal.
+- `GET /health` — status layanan, apakah model termuat, dan versi model.
+- `POST /api/v1/predict` — multipart field `file`; memerlukan header `x-ai-service-token`.
+- Tipe yang diterima: JPEG, PNG, WEBP; maksimum 10 MB.
+- Respons prediksi memuat `label`, `confidence_score` (0–1), dan `model_version`.
 
-Prediksi hanya menerima JPEG, PNG, atau WEBP hingga 10 MB. Laravel menggunakan label dan confidence dari layanan ini untuk menentukan apakah gambar ditolak atau diteruskan ke Groq.
+Urutan label yang dipakai inferensi adalah `luka`, `obat`, `tidak_relevan`. Gambar dikonversi ke RGB, diubah menjadi `224 × 224`, dan dinormalisasi dengan membagi piksel dengan `255`. Laravel menolak label `tidak_relevan` atau confidence `<= 0,70` sebelum analisis gambar Groq.
 
-## Menjalankan demo
+Rentang dependency Python ada di [requirements.txt](requirements.txt); versi runtime lokal yang diperiksa, konfigurasi model aktif, batas evaluasi, dan alur layanan tercatat di [Snapshot Teknis](../Docs/project-snapshot-laporan.md).
 
-Instruksi menjalankan FastAPI, pemeriksaan health, dan alur demo lengkap tersedia di [Panduan Demo Lokal](../DEMO.md). Tidak ada instruksi instalasi atau deployment di sini.
+## Menjalankan demo lokal
+
+Ikuti [Panduan Demo Lokal](../DEMO.md) untuk perintah menjalankan Uvicorn, menyetel token internal tanpa membagikannya, memeriksa health endpoint, dan menguji alur aplikasi. Layanan ini bukan API publik atau panduan deployment.

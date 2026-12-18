@@ -1,60 +1,48 @@
 # Rancangan Teknis — HealthCare
 
-## Arsitektur
+## Komponen
 
 ```text
-Browser → Laravel → MySQL
-              ├── FastAPI → MobileNetV2
-              └── Groq API (hanya setelah confidence gate lolos)
+Browser → Laravel 13 → MySQL/database terkonfigurasi
+                    ├── FastAPI → TensorFlow/Keras MobileNetV2
+                    └── Groq API → analisis gambar / CareBot
 ```
 
-Laravel menangani autentikasi, validasi input, penyimpanan scan, alur chat, dan orkestrasi AI. Gambar scan tersimpan pada disk lokal privat; akses gambar melalui route aplikasi yang memeriksa pemilik scan atau role admin.
+Laravel mengelola autentikasi, validasi, route, otorisasi, PDF/CSV, dan penyimpanan. Browser tidak memanggil FastAPI secara langsung. Versi dependency/runtime, termasuk rentang yang ditentukan manifest dan versi yang benar-benar terpasang saat audit, dicantumkan di [Snapshot Teknis](project-snapshot-laporan.md).
 
-## Teknologi
+## Layanan klasifikasi
 
-- PHP 8.3+ dan Laravel 13
-- MySQL untuk penyimpanan lokal
-- Python, FastAPI, TensorFlow/Keras, Pillow, dan NumPy
-- MobileNetV2 dalam format `.keras`
-- Groq API untuk penjelasan lanjutan
-- Blade dan Vite untuk antarmuka
+- `GET /health`
+- `POST /api/v1/predict`, multipart `file`, header `x-ai-service-token`
+- Gambar JPEG/PNG/WEBP hingga 10 MB
+- Respons: `label`, `confidence_score` (0–1), `model_version`
+- Kelas inferensi berurutan: `luka`, `obat`, `tidak_relevan`
+- Preprocessing: RGB, `224 × 224`, nilai piksel dibagi `255`
 
-## Layanan AI internal
+Model dimuat saat startup. Token internal harus tersedia pada FastAPI dan Laravel; jangan dokumentasikan nilainya.
 
-- Health check: `GET /health`
-- Prediksi: `POST /api/v1/predict`, multipart field `file`
-- Tipe gambar yang diterima: JPEG, PNG, dan WEBP; maksimum 10 MB
-- Prediksi dilindungi token internal yang sama pada konfigurasi FastAPI dan Laravel.
+## Alur status
 
-Respons prediksi berisi `label`, `confidence_score`, dan `model_version`. Label yang dikenal adalah `luka`, `obat`, dan `tidak_relevan`.
+1. Laravel memvalidasi form dan menyimpan gambar pada disk lokal privat.
+2. Kegagalan layanan CNN dicatat sebagai `failed`.
+3. Label `tidak_relevan` atau confidence `<= 0,70` menjadi `rejected`; Groq tidak dipanggil untuk penjelasan gambar.
+4. Jika lolos, Laravel memanggil Groq. Kegagalan Groq menjadi `failed`.
+5. Analisis yang berhasil menjadi `accepted`, disimpan dengan label, confidence, versi model, dan disclaimer.
 
-## Alur scan dan status
+CareBot memeriksa cakupan pesan teks melalui klasifikasi `HEALTH`/`OTHER`; pesan `OTHER` ditolak, sedangkan jawaban terkait kesehatan diminta pada panggilan lanjutan. Gambar chat juga melewati layanan klasifikasi dan gate. Percakapan mandiri memakai UUID session; chat terkait scan disimpan dengan `scan_id`.
 
-1. Laravel memvalidasi file dan catatan pengguna, lalu mengirim gambar ke FastAPI.
-2. Bila layanan AI gagal, scan dicatat sebagai `failed` dan respons yang aman ditampilkan.
-3. Hasil dengan label `tidak_relevan` atau confidence `<= 0.70` dicatat sebagai `rejected`; Groq tidak dipanggil.
-4. Hasil lain diteruskan ke Groq. Jika Groq gagal, scan dicatat sebagai `failed`.
-5. Hasil yang berhasil disimpan sebagai `accepted` bersama label CNN, confidence, versi model, dan disclaimer.
+## Rute aplikasi dan perlindungan
 
-Nilai `status` yang digunakan: `pending`, `accepted`, `rejected`, atau `failed`.
+Daftar metode/path lengkap serta kelompok middleware ada di [Snapshot Teknis](project-snapshot-laporan.md). Secara ringkas, scan/chat/riwayat/PDF memerlukan autentikasi dan verifikasi email; profil memerlukan autentikasi; rute admin menambah middleware role. Route scan dibatasi 10 permintaan/menit dan route pengiriman chat 30 permintaan/menit.
 
-## Penghapusan riwayat
+Storage `local` diarahkan ke `storage/app/private`. Route gambar membatasi akses ke pemilik atau admin; PDF scan dan transkrip terkait scan dibatasi ke pemilik. PDF scan hanya tersedia bila statusnya `accepted`. CSV riwayat hanya berisi data user yang login; ekspor dataset admin memerlukan consent, label, dan status diterima.
 
-Pengguna dapat menghapus scan miliknya beserta gambar dan chat terkait, atau menghapus pesan chat pada satu scan tanpa menghapus hasil scan. Kedua aksi memverifikasi kepemilikan scan; audit log tetap dipertahankan.
+## Data dan optimasi
 
-## Konfigurasi lokal
+Migrasi mendefinisikan tabel domain `users`, `scans`, `chats`, `audit_logs` beserta tabel infrastruktur Laravel. Chat mendukung `scan_id` nullable dan `conversation_id` nullable. Indeks eksplisit, kolom penting, relasi, pagination, eager loading, streaming CSV, serta batas pengukuran performa tercatat pada [Snapshot Teknis](project-snapshot-laporan.md).
 
-Konfigurasi disimpan di `.env` root dan tidak boleh dimasukkan ke Git:
+## Konfigurasi dan batas operasional
 
-- Laravel/MySQL: `APP_KEY`, `DB_*`
-- FastAPI: `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`
-- Groq: `GROQ_API_KEY`, `GROQ_VISION_MODEL`, `GROQ_TIMEOUT`, `GROQ_MAX_TOKENS`, `GROQ_TEMPERATURE`
+Nama variabel yang digunakan: `APP_KEY`, `DB_*`, `MAIL_*`, `AI_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_SERVICE_TIMEOUT`, `GROQ_API_KEY`, `GROQ_VISION_MODEL`, `GROQ_TIMEOUT`, `GROQ_MAX_TOKENS`, dan `GROQ_TEMPERATURE`. Retraining opsional memakai `AI_RETRAIN_*`/`RETRAIN_*`. Jangan menaruh nilai secret di repo, screenshot, atau laporan.
 
-Gunakan `config/services.php` sebagai sumber konfigurasi service Laravel. Detail menjalankan layanan ada di [Panduan Demo Lokal](../DEMO.md).
-
-## Batasan operasional
-
-- Demo hanya untuk loopback lokal; jangan membuka server debug atau secret ke jaringan publik.
-- Gambar scan dan database berada di lingkungan lokal dan tidak dimaksudkan sebagai penyimpanan production.
-- Confidence gate membatasi kapan Groq dipanggil, tetapi tidak menjamin hasil medis benar.
-- Jangan menggunakan gambar pasien atau data pribadi untuk demo.
+Gunakan layanan hanya pada loopback lokal untuk demo. Gambar/database lokal, middleware, dan guardrail saat ini bukan jaminan keamanan atau kesiapan deployment production.

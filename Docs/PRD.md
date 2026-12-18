@@ -1,40 +1,26 @@
 # Kebutuhan Produk — HealthCare
 
-## Tujuan
+## Tujuan dan pengguna
 
-HealthCare adalah prototipe web untuk membantu pengguna memahami informasi awal dari foto luka ringan atau kemasan obat. Sistem memadukan klasifikasi gambar dengan penjelasan bahasa alami dan ditujukan untuk demonstrasi lokal.
+HealthCare adalah prototipe edukasi lokal bagi pengguna yang ingin memperoleh informasi awal dari foto luka atau kemasan obat dan bertanya tentang topik kesehatan. Admin memiliki fasilitas monitoring dan pelaporan.
 
-## Pengguna dan batasan
+Produk **bukan alat diagnosis atau resep**, tidak menggantikan tenaga kesehatan, dan tidak menjamin kebenaran keluaran AI. Penggunaan pada kondisi berat/darurat harus diarahkan ke tenaga kesehatan.
 
-Pengguna dapat masuk, mengunggah gambar, melihat hasil analisis, bertanya lanjutan, dan meninjau riwayat. Admin memiliki halaman monitoring dan pengelolaan data sesuai role.
+## Ruang lingkup yang terpasang
 
-HealthCare bukan alat diagnosis, tidak meresepkan obat, dan bukan pengganti konsultasi tenaga kesehatan. Informasi AI dapat keliru. Kondisi serius atau darurat harus ditangani tenaga medis.
-
-## Ruang lingkup demo
-
-- Registrasi/login dan area pengguna yang memerlukan autentikasi serta verifikasi email.
-- Upload gambar JPG, JPEG, PNG, atau WEBP hingga 10 MB.
-- Klasifikasi otomatis menjadi `luka`, `obat`, atau `tidak_relevan`; kategori tidak dipilih manual.
-- Penolakan jika label tidak relevan atau confidence `<= 0.70`.
-- Penjelasan Groq hanya untuk hasil yang lolos gate.
-- Disclaimer, chat lanjutan, riwayat, dan halaman admin.
-
-## Alur utama
-
-1. Pengguna mengunggah gambar dan memberikan persetujuan yang diminta form.
-2. Laravel memvalidasi gambar dan mengirimkannya ke FastAPI.
-3. CNN mengembalikan label, confidence, dan versi model.
-4. Laravel menolak label tidak relevan atau confidence `<= 0.70`; Groq tidak dipanggil pada kondisi ini.
-5. Untuk hasil yang diterima, Laravel meminta penjelasan ke Groq, menambahkan disclaimer, lalu menyimpan hasilnya.
-
-## Kriteria demo
-
-- Layanan web, AI, database, dan model dapat dijalankan secara lokal.
-- Pengguna dapat melihat hasil diterima atau penolakan yang sesuai hasil klasifikasi.
-- Chat dan riwayat dapat ditunjukkan setelah scan.
-- Secret tidak ditampilkan dalam dokumentasi atau saat presentasi.
-- Gunakan gambar demonstrasi; hindari data kesehatan pribadi.
+- Registrasi/login, verifikasi email, profil, dashboard user, dan middleware admin.
+- Unggah JPEG/PNG/WEBP maksimal 10 MB; klasifikasi CNN tiga kelas dan gate penolakan `tidak_relevan` atau confidence `<= 0,70`.
+- Groq menjelaskan gambar yang lolos gate; CareBot mengklasifikasikan cakupan `HEALTH`/`OTHER`.
+- Riwayat pribadi dengan pencarian/filter, CSV, penghapusan sesuai pemilik, serta unduhan PDF satuan untuk scan yang diterima dan transkrip CareBot.
+- Dashboard admin, monitoring, daftar user, laporan, dan ekspor dataset dengan consent training.
+- Gambar tersimpan pada disk privat dan rute data memeriksa autentikasi/otorisasi.
 
 ## Di luar ruang lingkup
 
-Deployment publik, pelatihan model otomatis dari setiap unggahan, diagnosis klinis, resep, dan aplikasi mobile native tidak termasuk dalam demo ini.
+Diagnosis klinis, resep, deployment publik, aplikasi mobile native, atau retraining otomatis saat setiap gambar diunggah bukan fungsi yang dijanjikan.
+
+## Target dan status bukti
+
+Confidence gate `0,70` adalah aturan implementasi, bukan target akurasi. Angka proposal seperti accuracy minimal 85%, latency P95 di bawah 5 detik, tingkat penolakan lebih dari 90%, dan klaim accuracy 99,56% tidak dibuktikan oleh output evaluasi model di repository; jangan menyajikannya sebagai hasil eksperimen.
+
+Kriteria yang dapat diuji pada demo meliputi alur diterima/ditolak/gagal, respons CareBot, PDF/CSV, otorisasi antar-user, role admin, dan kondisi layanan AI. Daftar pengujian serta batas bukti ada di [Pengujian dan Checklist Demo](testing.md) dan [Snapshot Teknis](project-snapshot-laporan.md).
